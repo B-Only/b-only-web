@@ -20,7 +20,7 @@
 | 스타일 | ✅ **Tailwind CSS v4** |
 | 패키지 매니저 | ✅ **npm** |
 | Node | 💡 **24 LTS** (`.nvmrc`) |
-| 지도 | ⏳ 백엔드와 확정 중 (바탕 지도: 카카오 또는 구글 · 장소 데이터: 소상공인 상가정보 검토) |
+| 지도 | ✅ 바탕 지도 **구글 지도** (`@vis.gl/react-google-maps`) · ⏳ 장소 데이터는 소상공인 상가정보를 우리 DB에 넣는 방향으로 백엔드와 확정 중 |
 | 실시간 | 💡 STOMP (WebSocket) |
 | 브랜치 | 💡 `main` ← `develop` ← `feature/{이슈번호}-{기능}` |
 | 배포 | 💡 Vercel (`main` = 운영, PR마다 미리보기) |
@@ -34,7 +34,7 @@
 
 | 파트 | 담당자 | 기능 ID | 핵심 기술 |
 |---|---|---|---|
-| **A · 지도** | | 지도-01~08, 위시-01 | 지도 SDK, 커스텀 핀, 바텀시트, 장소 검색 |
+| **A · 지도** | | 지도-01~08, 위시-01 | 구글 지도, 커스텀 핀, 바텀시트, 장소 검색 |
 | **B · 약속 + 채팅** | | 약속-01~06, 채팅-01~05 | STOMP(WebSocket), dayjs, 실시간 상태 반영 |
 | **C · 시작 + 모먼트 + 마이** | | 가입-01~05, 모임-01~05, 모먼트-01~05, 마이-01~10, 공통-01~03 | 카카오 로그인·JWT, 이미지 크롭·업로드, 무한 스크롤, 딥링크 |
 
@@ -54,11 +54,6 @@
 - 1차 칸은 2차를 맞추기 위한 중간 지점 제안이에요. 각 파트가 회의에서 조정해요.
 - 백엔드 API가 늦어도 멈추지 않게 **MSW로 먼저 만들고**, API가 나오는 대로 바꿔 끼워요.
 - C 파트는 2차까지 양이 가장 많아요. 밀리면 A · B가 공통-01~03이나 모먼트 일부를 나눠 맡아요.
-
----|---|---|---|
-| **1차** ~1/10 | 지도 띄우기, 지도-01 기본 (MSW) | 채팅방 뼈대, STOMP 연결 | 카카오 로그인 흐름, 가입-01·02 |
-| **2차** ~1/24 | 지도-01~04, 위시-01 | 채팅-01·02, 약속-01·03 | 가입 전체, 모임 전체, 모먼트-01·03 |
-| **최종** ~2/10 | 지도-05~08 | 채팅-03~05, 약속-02·04·05·06 | 모먼트-02·04·05, 마이 전체, 공통-01~03 |
 
 ---
 
@@ -101,13 +96,14 @@ npm run dev                    # http://localhost:5173  (공통 컴포넌트: /d
 |---|---|
 | `VITE_API_BASE_URL` | 백엔드 주소. 비워 두면 `/api` (MSW) |
 | `VITE_WS_URL` | 실시간 채팅 WebSocket 주소 |
-| `VITE_KAKAO_JS_KEY` | 카카오 JavaScript 키 (카카오 로그인, 카카오 지도를 쓰면 지도) |
-| `VITE_GOOGLE_MAPS_API_KEY` | 구글 지도 키 (구글 지도로 확정되면) |
+| `VITE_KAKAO_JS_KEY` | 카카오 JavaScript 키 (카카오 로그인) |
+| `VITE_GOOGLE_MAPS_API_KEY` | 구글 지도 키 (Maps JavaScript API). 없으면 지도 자리에 안내만 나와요 |
+| `VITE_GOOGLE_MAP_ID` | 구글 지도 Map ID (커스텀 핀용). 비워 두면 개발용 `DEMO_MAP_ID` |
 | `VITE_USE_MOCK` | `true`면 MSW 가짜 API 켜기 (개발 모드에서만) |
 
 - 키는 코드에 직접 쓰지 않아요. `.env.local`은 Git에 올라가지 않아요.
 - 💡 실제 키 값은 노션 프론트 페이지(팀원만 보기)에서 공유해요. 공개 채널·이슈·PR에는 올리지 않아요.
-- 카카오·구글 콘솔에 `http://localhost:5173`과 배포 주소를 등록해요.
+- 카카오 콘솔에는 `http://localhost:5173`과 배포 주소를 등록하고, 구글 지도 키에는 **HTTP 리퍼러 제한**으로 같은 주소만 허용해요 (공개 저장소라서 꼭 필요해요).
 
 ---
 
@@ -132,7 +128,7 @@ src/
 ├─ shared/           # 공통. 바꿀 때는 프론트 전원이 확인해요
 │  ├─ ui/            #   Button, BottomSheet, toast, Skeleton, Modal ...
 │  ├─ api/           #   axios 인스턴스, 에러 처리, queryKeys
-│  ├─ lib/           #   날짜 포맷, 지도 SDK 로더, 토큰
+│  ├─ lib/           #   날짜 · 글자 표기, 토큰, 공통 훅
 │  ├─ types/         #   여러 파트가 같이 쓰는 타입 (장소, 약속, 메시지)
 │  └─ styles/        #   Tailwind 설정과 디자인 토큰 (index.css)
 └─ mocks/            # MSW 가짜 API
@@ -399,7 +395,7 @@ fix: 토스트 문구 마침표 제거
 |---|---|
 | `shared/ui` | `Button` · `Spinner` · `Skeleton` · `toast()`/`Toaster` · `BottomSheet`(모달형 · 지도용 접힘/펼침) · `Modal` · `ConfirmDialog` · `Header` · `BottomTab` · `EmptyState` · `ErrorState` · `Overlay` |
 | `shared/api` | `api` 인스턴스 · `ApiResponse`/`ApiError` · `queryKeys` · `queryClient` |
-| `shared/lib` | 날짜 함수(`date`) · 글자 함수(`text`) · 카카오 지도 로더 · 토큰 저장소 · `cn` · `useDelayedFlag` |
+| `shared/lib` | 날짜 함수(`date`) · 글자 함수(`text`) · 토큰 저장소 · `cn` · `useDelayedFlag` · `useOnline` |
 | `shared/types` | `User` · `Group` · `Place` · `Appointment` · `ChatMessage` (초안, 백엔드 명세 나오면 수정) |
 | `app` | 라우터 · 레이아웃(탭 있는 화면 / 없는 화면) · 로그인 보호 · Provider |
 | 기타 | MSW 예시(`GET /api/me`, `GET /api/groups`) · PR·이슈 템플릿 · GitHub Actions CI · CodeRabbit 설정 · `useDelayedFlag` |
@@ -411,7 +407,6 @@ fix: 토스트 문구 마침표 제거
 | `Input`, `TextArea` (글자 수 표시, 빨간 테두리) | C |
 | 이미지 크롭·업로드 (`ImageCropper`) | C |
 | STOMP 연결 (`shared/lib/socket.ts`) | B |
-| 지도 SDK 로더 (지도 확정 후 구글이면 교체) | A |
 | 색 값·글자 크기를 피그마 최종본으로 교체 (디자인 확정 후) | 디자이너와 같이 |
 | 아이콘 SVG 모으기 (`shared/ui/icons`) | 전원 |
 | Vercel 배포 연결 | 저장소 만든 사람 |
