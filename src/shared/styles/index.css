@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+
+/*
+ * 디자인 토큰
+ * ─────────────────────────────────────────────────────────────
+ * 이름은 피그마 "디자인 최종 > 디자인시스템" 구조를 따라요.
+ *   Main Color Blue (Light ~ Darker 10단계) · Neutral · Semantic · Title/Body/Caption
+ * ⚠️ 색 값(#...)은 아직 임시예요. 디자인 최종본이 나오면 값만 바꿔요.
+ * 컴포넌트에서는 값을 직접 쓰지 말고 이 이름만 써요.
+ *   예) bg-blue-normal, text-text-secondary, text-body-1, rounded-card
+ */
+@theme {
+  /* 화면 폭: 피그마 프레임 375 × 812 (디자인 최종). 바뀌면 이 값만 고쳐요 */
+  --container-app: 375px;
+
+  /* Main · Blue (임시 값) */
+  --color-blue-light: #eef1ff;
+  --color-blue-light-hover: #e5eaff;
+  --color-blue-light-active: #c9d3ff;
+  --color-blue-normal: #4f6cf6;
+  --color-blue-normal-hover: #4761dd;
+  --color-blue-normal-active: #3f56c5;
+  --color-blue-dark: #3b51b9;
+  --color-blue-dark-hover: #2f4194;
+  --color-blue-dark-active: #23306f;
+  --color-blue-darker: #1c2656;
+
+  /* Neutral (임시 값) */
+  --color-text-primary: #1c1c22;
+  --color-text-secondary: #4a4c5c;
+  --color-text-tertiary: #868a9c;
+  --color-border: #e1e3ea;
+  --color-bg-secondary: #f4f5f8;
+
+  /* Semantic (임시 값) */
+  --color-danger: #ef4452;
+  --color-warning: #f5a43c;
+  --color-success: #1fb57a;
+  --color-info: #4f6cf6;
+
+  /* 지금 공통 컴포넌트가 쓰는 이름 → 위 토큰을 가리켜요 */
+  --color-primary: var(--color-blue-normal);
+  --color-primary-foreground: #ffffff;
+  --color-bg: #ffffff;
+  --color-bg-sub: var(--color-bg-secondary);
+  --color-line: var(--color-border);
+  --color-gray-50: #fafafb;
+  --color-gray-100: #f2f3f6;
+  --color-gray-200: #e5e6eb;
+  --color-gray-300: #d1d3da;
+  --color-gray-400: #aeb1bb;
+  --color-gray-500: #868a9c;
+  --color-gray-600: #6b6f80;
+  --color-gray-700: #4a4c5c;
+  --color-gray-800: #2e2f38;
+  --color-gray-900: #1c1c22;
+
+  /* 글자: Pretendard. Title H1~H3 · Body B1~B3 · Caption C1~C2 (크기는 임시 값) */
+  --font-sans:
+    'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --text-title-1: 22px;
+  --text-title-1--line-height: 30px;
+  --text-title-1--font-weight: 700;
+  --text-title-2: 18px;
+  --text-title-2--line-height: 26px;
+  --text-title-2--font-weight: 700;
+  --text-title-3: 16px;
+  --text-title-3--line-height: 24px;
+  --text-title-3--font-weight: 700;
+  --text-body-1: 16px;
+  --text-body-1--line-height: 24px;
+  --text-body-2: 14px;
+  --text-body-2--line-height: 20px;
+  --text-body-3: 13px;
+  --text-body-3--line-height: 18px;
+  --text-caption-1: 12px;
+  --text-caption-1--line-height: 16px;
+  --text-caption-2: 11px;
+  --text-caption-2--line-height: 14px;
+  --text-caption: var(--text-caption-1);
+  --text-caption--line-height: var(--text-caption-1--line-height);
+
+  /* 둥글기 (피그마 화면 프레임 18px) */
+  --radius-button: 12px;
+  --radius-card: 16px;
+  --radius-sheet: 20px;
+
+  /* 그림자 */
+  --shadow-card: 0 4px 16px rgb(0 0 0 / 0.12);
+  --shadow-float: 0 2px 8px rgb(0 0 0 / 0.16);
+}
+
+/* 앱 전체 기본값 */
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-gray-900);
+  background: var(--color-bg-sub);
+  -webkit-tap-highlight-color: transparent;
+}

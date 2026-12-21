@@ -1,0 +1,44 @@
+# CodeRabbit AI 리뷰 설정
+# 문서: https://docs.coderabbit.ai/reference/configuration
+# 코드래빗은 사람 리뷰를 대신하지 않아요. 머지하려면 팀원 승인 1명이 여전히 필요해요.
+
+language: ko-KR
+tone_instructions: '해요체로 짧고 부드럽게 리뷰해 주세요. 코멘트 앞에 [필수] [제안] [질문] 중 하나를 붙여 주세요.'
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - develop
+      - main
+  path_filters:
+    - '!package-lock.json'
+    - '!public/mockServiceWorker.js'
+    - '!dist/**'
+  path_instructions:
+    - path: 'src/**/*.{ts,tsx}'
+      instructions: |
+        CONVENTION.md 규칙을 기준으로 봐 주세요.
+        - 서버 데이터는 TanStack Query, 여러 화면이 같이 쓰는 상태만 Zustand. 서버 데이터를 Zustand에 복사하면 지적해 주세요.
+        - 쿼리 키는 shared/api/queryKeys.ts 에서만 만들어요. 문자열 쿼리 키를 쓰면 지적해 주세요.
+        - API는 shared/api/client.ts 의 api 로만 불러요. 컴포넌트에서 axios를 직접 쓰면 지적해 주세요.
+        - 화면은 로딩(스켈레톤) · 실패(ErrorState + 다시 시도) · 버튼 로딩 · 실패 토스트(입력 유지) 4가지 상태가 있어야 해요.
+        - 날짜 표기는 shared/lib/date.ts 함수로만 만들어요.
+        - 토스트 문구 끝에는 마침표를 쓰지 않아요. 문구는 해요체예요.
+        - any 는 이유 주석이 있을 때만 허용해요.
+    - path: 'src/shared/**'
+      instructions: |
+        여러 파트가 같이 쓰는 코드예요. props 나 함수 모양이 바뀌면 이걸 쓰는 다른 파일이 깨지지 않는지 꼭 확인해 주세요.
+    - path: 'src/**/*.tsx'
+      instructions: |
+        Tailwind 는 shared/styles/index.css 의 @theme 토큰 클래스만 써요. bg-[#123456] 같은 임의값은 이유 주석이 없으면 지적해 주세요.
+        터치 영역은 44px 이상이어야 해요.
+
+chat:
+  auto_reply: true
