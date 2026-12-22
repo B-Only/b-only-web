@@ -2,7 +2,7 @@
 export { Button, type ButtonProps } from './Button'
 export { Spinner } from './Spinner'
 export { Skeleton } from './Skeleton'
-export { toast } from './toast'
+export { toast, type ToastAction } from './toast'
 export { Toaster } from './Toaster'
 export { BottomSheet, type BottomSheetProps, type SheetSnap } from './BottomSheet'
 export { Modal, ConfirmDialog } from './Modal'
