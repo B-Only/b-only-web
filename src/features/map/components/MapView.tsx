@@ -47,6 +47,7 @@ export interface MapViewProps {
 }
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+const LIBRARIES = ['marker']
 // 커스텀 핀(AdvancedMarker)에 필요해요. 없으면 구글이 제공하는 개발용 ID를 써요
 const MAP_ID = import.meta.env.VITE_GOOGLE_MAP_ID || 'DEMO_MAP_ID'
 
@@ -70,7 +71,8 @@ export function MapView(props: MapViewProps) {
     return import.meta.env.DEV ? <DevMap {...props} /> : <MapFailed />
   }
   return (
-    <APIProvider apiKey={API_KEY} language="ko" region="KR">
+    // marker: 핀 코드를 지도와 함께 미리 받아서 핀이 늦게 뜨지 않게 해요
+    <APIProvider apiKey={API_KEY} language="ko" region="KR" libraries={LIBRARIES}>
       <GoogleMap {...props} />
     </APIProvider>
   )
