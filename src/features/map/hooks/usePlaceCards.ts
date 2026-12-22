@@ -106,7 +106,11 @@ export function usePlaceCards(filter: MapFilter, initial: Selection | null = nul
   )
 
   // 토스트가 시트나 카드를 가리지 않게 그 위에 띄워요. 화면을 나가면 원래 위치로
-  const toastBottom = shareCard ? 'calc(100% - 172px)' : current ? '22rem' : '11rem'
+  const toastBottom = shareCard
+    ? 'calc(100% - 172px)'
+    : current
+      ? 'var(--card-top, 22rem)'
+      : '11rem'
   useEffect(() => {
     const root = document.documentElement.style
     root.setProperty('--toast-bottom', toastBottom)
