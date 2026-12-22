@@ -53,7 +53,12 @@ export function PlaceCardView({
         <div className="absolute inset-x-0 flex justify-center">{pager}</div>
         {/* 저장 안 한 곳은 아래에 [위시에 저장]이 있어서 여기에는 ✕ 만 둬요 (1-12-3) */}
         {type !== 'none' && (
-          <RoundButton label="위시에 저장" onClick={() => actions.onWish(card)}>
+          <RoundButton
+            label="위시에 저장"
+            // 폐업한 곳은 새로 담을 수 없어요. 위시 카드에서는 담은 모임을 뺄 수 있어서 열어 둬요
+            disabled={place.isClosed && type !== 'wish'}
+            onClick={() => actions.onWish(card)}
+          >
             <WishIcon filled={isSaved} className="size-4" />
           </RoundButton>
         )}
@@ -283,18 +288,21 @@ function LikeButton({
 
 const RoundButton = ({
   label,
+  disabled,
   onClick,
   children,
 }: {
   label: string
+  disabled?: boolean
   onClick: () => void
   children: ReactNode
 }) => (
   <button
     type="button"
     aria-label={label}
+    disabled={disabled}
     onClick={onClick}
-    className="z-10 flex size-10 items-center justify-center"
+    className="z-10 flex size-10 items-center justify-center disabled:opacity-40"
   >
     <span className="flex size-7 items-center justify-center rounded-full bg-gray-100">
       {children}
