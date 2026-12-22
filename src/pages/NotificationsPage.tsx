@@ -68,6 +68,7 @@ export default function NotificationsPage() {
       <Header
         title="알림"
         back
+        align="left"
         right={
           items.length > 0 && (
             <button
