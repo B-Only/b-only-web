@@ -1,7 +1,12 @@
-import { useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { cn } from '@/shared/lib/cn'
 import type { PlaceCard } from '../types'
 import { PlaceCardView, type PlaceCardActions } from './PlaceCardView'
+
+const cardLeft = (list: HTMLUListElement, i: number) => {
+  const item = list.children[i] as HTMLElement
+  return item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2
+}
 
 /** 장소 카드들. 여러 장이면 옆으로 넘기고, 옆 카드가 살짝 보여요 (지도-03 · 04) */
 export function PlaceCardCarousel({
@@ -20,17 +25,25 @@ export function PlaceCardCarousel({
 }) {
   const ref = useRef<HTMLUListElement>(null)
   const many = cards.length > 1
+  const shownIndex = useRef(0) // 지금 화면에 보이는 카드
+  const cardKeys = cards.map((c) => `${c.place.placeId}-${c.type}`).join()
 
-  const cardLeft = (list: HTMLUListElement, i: number) => {
-    const item = list.children[i] as HTMLElement
-    return item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2
-  }
+  // 위시에 담거나 빼서 카드가 바뀌면 보던 카드 자리로 맞춰요. 손으로 넘기는 중에는 건드리지 않아요
+  const shownKeys = useRef('')
+  useLayoutEffect(() => {
+    const list = ref.current
+    if (!list || (shownKeys.current === cardKeys && shownIndex.current === index)) return
+    shownKeys.current = cardKeys
+    shownIndex.current = index
+    list.scrollTo({ left: cardLeft(list, index), behavior: 'instant' })
+  }, [cardKeys, index])
 
   const onScroll = () => {
     const list = ref.current
     if (!list) return
     const distances = cards.map((_, i) => Math.abs(cardLeft(list, i) - list.scrollLeft))
     const next = distances.indexOf(Math.min(...distances))
+    shownIndex.current = next
     if (next !== index) onIndexChange(next)
   }
 

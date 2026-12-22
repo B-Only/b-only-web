@@ -12,7 +12,8 @@ import { failMessage } from '@/shared/lib/text'
 import type { Group, Place } from '@/shared/types'
 import { toast } from '@/shared/ui'
 import type { MapBounds } from '../constants'
-import type { PlaceEntry, WishRecord } from '../types'
+import { newest } from '../lib/cards'
+import type { PlaceEntry, PlaceGroup, PlaceRecord, WishRecord } from '../types'
 
 export const useGroups = () =>
   useQuery({ queryKey: queryKeys.groups(), queryFn: () => api.get<Group[]>('/groups') })
@@ -47,6 +48,73 @@ export const usePlaceEntries = (known: PlaceEntry[]) =>
     })),
     combine: (results) => results.map((result, i) => result.data ?? known[i]),
   })
+
+// ── 위시에 저장 (P-위시-01) ─────────────────────────────────────
+
+/** 이 장소를 담을 모임들. 최근 대화 순 */
+export const usePlaceGroups = (placeId: number) =>
+  useQuery({
+    queryKey: queryKeys.placeGroups(placeId),
+    queryFn: () => api.get<PlaceGroup[]>(`/places/${placeId}/groups`),
+    select: (groups) => [...groups].sort((a, b) => newest(a.lastMessageAt, b.lastMessageAt)),
+    staleTime: 0,
+  })
+
+/** 위시에 담은 모임 전체를 보내면 서버가 담기 · 빼기를 맞춰요. 응답은 바뀐 기록이에요 */
+const putWishes = (place: Place, groupIds: string[]) =>
+  api.put<PlaceRecord[]>(`/places/${place.placeId}/wishes`, { groupIds })
+
+/** 바뀐 기록을 핀 목록과 카드에 바로 반영해요 */
+async function applyRecords(client: QueryClient, place: Place, records: PlaceRecord[]) {
+  const { placeId } = place
+  // 먼저 보낸 조회가 늦게 도착해서 옛 정보로 덮지 않게 해요
+  await Promise.all([
+    client.cancelQueries({ queryKey: queryKeys.savedPlaces() }),
+    client.cancelQueries({ queryKey: queryKeys.place(placeId) }),
+  ])
+  client.setQueryData<PlaceEntry>(queryKeys.place(placeId), { place, records })
+  client.setQueryData<PlaceEntry[]>(queryKeys.savedPlaces(), (list) => {
+    if (!list) return list
+    if (!records.length) return list.filter((e) => e.place.placeId !== placeId)
+    return list.some((e) => e.place.placeId === placeId)
+      ? list.map((e) => (e.place.placeId === placeId ? { place, records } : e))
+      : [...list, { place, records }]
+  })
+  client.removeQueries({ queryKey: queryKeys.placeGroups(placeId) })
+  // 다 빼면 저장 안 한 장소가 되니까 일반 핀도 새로 받아요
+  if (!records.length) client.invalidateQueries({ queryKey: ['nearbyPlaces'] })
+}
+
+const onSaveWishError = (error: unknown) => {
+  toast(failMessage('위시에 저장하지', error))
+}
+
+export function useSaveWishes() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { place: Place; groupIds: string[] }) => putWishes(v.place, v.groupIds),
+    onSuccess: (records, { place }) => applyRecords(client, place, records),
+    onError: onSaveWishError,
+  })
+}
+
+/** [되돌리기] : 뺀 모임 하나를 다시 담아요 */
+export function useRestoreWish() {
+  const client = useQueryClient()
+  return useMutation({
+    scope: { id: 'restoreWish' }, // 연달아 눌러도 하나씩 차례로 저장해서 서로 덮지 않아요
+    mutationFn: ({ place, groupId }: { place: Place; groupId: string }) => {
+      const records =
+        client
+          .getQueryData<PlaceEntry[]>(queryKeys.savedPlaces())
+          ?.find((e) => e.place.placeId === place.placeId)?.records ?? []
+      const wished = records.filter((r) => r.type === 'WISH').map((r) => r.group.groupId)
+      return putWishes(place, [...wished, groupId])
+    },
+    onSuccess: (records, { place }) => applyRecords(client, place, records),
+    onError: onSaveWishError,
+  })
+}
 
 // ── 좋아요 (P-카드-01) ─────────────────────────────────────────
 

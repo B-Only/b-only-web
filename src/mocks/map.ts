@@ -1,5 +1,11 @@
 import { delay, http } from 'msw'
-import type { AppointmentRecord, MomentRecord, PlaceEntry, WishRecord } from '@/features/map/types'
+import type {
+  AppointmentRecord,
+  MomentRecord,
+  PlaceEntry,
+  PlaceGroup,
+  WishRecord,
+} from '@/features/map/types'
 import { dayjs } from '@/shared/lib/date'
 import type { Place, PlaceCategory } from '@/shared/types'
 import { groups } from './data/groups'
@@ -97,8 +103,8 @@ const moment = (groupId: string, daysAgo: number, isOpened = true): MomentRecord
   }
 }
 
-/** 저장한 장소. 서울시청(첫 위치) 근처에 모아서, 위치를 허용하지 않아도 핀이 보여요 */
-const saved: PlaceEntry[] = [
+/** 저장한 곳이 있는 장소. 서울시청(첫 위치) 근처에 모아서, 위치를 허용하지 않아도 핀이 보여요 */
+const savedAtStart: PlaceEntry[] = [
   {
     place: place(1, '하이디라오 홍대점', 'FOOD', 37.5672, 126.9762, '연무장길 21'),
     records: [wish('g2', 3, 3)],
@@ -111,8 +117,8 @@ const saved: PlaceEntry[] = [
       appointment('g4', 0),
       appointment('g3', null, 2),
       wish('g2', 5, 30, true),
-      wish('g1', 3, 26),
-      wish('g3', 1, 50),
+      wish('g5', 3, 26),
+      wish('g6', 1, 50),
       moment('g2', 50),
       moment('g2', 98),
       moment('g4', 410),
@@ -152,7 +158,7 @@ const saved: PlaceEntry[] = [
 ]
 
 /** 저장 안 한 장소 (일반 핀) */
-const others: Place[] = [
+const othersAtStart: Place[] = [
   place(21, '센터커피', 'CAFE', 37.5667, 126.9812, '연무장길 41'), // 7번과 같은 좌표
   place(22, '대림창고', 'CAFE', 37.5661, 126.9771, '성수이로 78'),
   place(23, '어니언 성수', 'CAFE', 37.5665, 126.9786, '아차산로9길 12'),
@@ -161,16 +167,39 @@ const others: Place[] = [
   place(26, '을지로 노가리', 'FOOD', 37.5659, 126.9776, '연무장길 9'),
 ]
 
-const findEntry = (placeId: number): PlaceEntry | undefined => {
-  const other = others.find((p) => p.placeId === placeId)
-  return (
-    saved.find((entry) => entry.place.placeId === placeId) ??
-    (other && { place: other, records: [] })
-  )
+/** 모든 장소. 위시에 담거나 빼면 records 가 바뀌고, 새로고침하면 처음으로 돌아가요 */
+const entries: PlaceEntry[] = [
+  ...savedAtStart,
+  ...othersAtStart.map((p) => ({ place: p, records: [] })),
+]
+const isSaved = (entry: PlaceEntry) => entry.records.length > 0
+const findEntry = (placeId: unknown) => entries.find((e) => e.place.placeId === Number(placeId))
+const notFound = () => fail('PLACE4041', '장소를 찾을 수 없어요', 404)
+
+/** 뺀 위시. 되돌리면 좋아요 수까지 그대로 돌아와요 */
+const removedWishes = new Map<string, WishRecord>()
+
+/** 담은 모임 목록을 통째로 받아서 담기 · 빼기를 맞춰요 */
+const saveWishes = (entry: PlaceEntry, groupIds: string[]) => {
+  const key = (groupId: string) => `${entry.place.placeId}-${groupId}`
+  const wishes = entry.records.filter((r) => r.type === 'WISH')
+  const added = groupIds.filter((id) => !wishes.some((w) => w.group.groupId === id))
+  const removed = wishes.filter((w) => !groupIds.includes(w.group.groupId))
+
+  for (const w of removed) removedWishes.set(key(w.group.groupId), w)
+  entry.records = [
+    ...entry.records.filter((r) => !removed.some((w) => w === r)),
+    ...added.map((id) => {
+      const before = removedWishes.get(key(id))
+      // 처음 담으면 좋아요 1개 (피그마 1-1-8-4 '4명 중 1명이 좋아해요')
+      return before ?? { ...wish(id, 1, 0, true), savedBy: { userId: 'u1', name: '민지' } }
+    }),
+  ]
+  return entry.records
 }
 
 const setLike = (wishId: number, isLikedByMe: boolean) => {
-  const record = saved
+  const record = entries
     .flatMap((entry) => entry.records)
     .find((r): r is WishRecord => r.type === 'WISH' && r.wishId === wishId)
   if (!record) return fail('WISH4041', '위시를 찾을 수 없어요', 404)
@@ -185,7 +214,7 @@ export const mapHandlers = [
   // ① 저장한 장소 목록 (핀 + 바텀시트)
   http.get(apiUrl('/places/saved'), async () => {
     await delay(500)
-    return ok(saved)
+    return ok(entries.filter(isSaved))
   }),
 
   // ② 화면 안 일반 장소
@@ -194,21 +223,55 @@ export const mapHandlers = [
     const query = new URL(request.url).searchParams
     const num = (key: string) => Number(query.get(key))
     return ok(
-      others.filter(
-        (p) =>
-          p.lat >= num('swLat') &&
-          p.lat <= num('neLat') &&
-          p.lng >= num('swLng') &&
-          p.lng <= num('neLng'),
-      ),
+      entries
+        .filter((e) => !isSaved(e) && !e.place.isClosed)
+        .map((e) => e.place)
+        .filter(
+          (p) =>
+            p.lat >= num('swLat') &&
+            p.lat <= num('neLat') &&
+            p.lng >= num('swLng') &&
+            p.lng <= num('neLng'),
+        ),
     )
   }),
 
   // ③ 장소 상세 (카드를 열 때마다 새로 불러와요)
   http.get(apiUrl('/places/:placeId'), async ({ params }) => {
     await delay(400)
-    const entry = findEntry(Number(params.placeId))
-    return entry ? ok(entry) : fail('PLACE4041', '장소를 찾을 수 없어요', 404)
+    const entry = findEntry(params.placeId)
+    return entry ? ok(entry) : notFound()
+  }),
+
+  // ⑤ 위시에 저장 · 빼기
+  http.put(apiUrl('/places/:placeId/wishes'), async ({ params, request }) => {
+    const { groupIds } = (await request.json()) as { groupIds: string[] }
+    await delay(700)
+    const entry = findEntry(params.placeId)
+    return entry ? ok(saveWishes(entry, groupIds)) : notFound()
+  }),
+
+  // ⑥ 담을 모임 고르기
+  http.get(apiUrl('/places/:placeId/groups'), async ({ params }) => {
+    await delay(400)
+    const entry = findEntry(params.placeId)
+    if (!entry) return notFound()
+    return ok(
+      groups.map((g): PlaceGroup => {
+        const { groupId, name, imageUrl, lastMessageAt } = groupOf(g.id)
+        const has = (type: string) =>
+          entry.records.some((r) => r.type === type && r.group.groupId === g.id)
+        return {
+          groupId,
+          name,
+          imageUrl,
+          lastMessageAt,
+          hasWish: has('WISH'),
+          hasAppointmentHere: has('APPOINTMENT'),
+          hasVisited: has('MOMENT'),
+        }
+      }),
+    )
   }),
 
   // ⑦ 위시 좋아요

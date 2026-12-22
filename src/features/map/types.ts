@@ -51,6 +51,17 @@ export interface PlaceEntry {
   records: PlaceRecord[] // 저장 안 한 곳은 []
 }
 
+/** 위시에 담을 모임 고르기의 한 줄 (위시-01) */
+export interface PlaceGroup {
+  groupId: string
+  name: string
+  imageUrl: string | null
+  lastMessageAt: string
+  hasWish: boolean
+  hasAppointmentHere: boolean // 이 장소로 약속을 잡음 (조율 중 · 확정)
+  hasVisited: boolean // 이 장소에서 만난 모먼트가 있음
+}
+
 /** 장소 카드 1장. 같은 종류를 여러 모임이 저장하면 카드 1장 안에 모임별 줄이 생겨요 */
 export type PlaceCard =
   | { type: 'appointment'; place: Place; rows: AppointmentRecord[] }
