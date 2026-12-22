@@ -1,4 +1,4 @@
-import type { Place } from '@/shared/types'
+import type { Place, PlaceCardType } from '@/shared/types'
 
 /**
  * 지도 파트 타입 (A 담당). 백엔드에 제안한 모양이에요 (확정 전).
@@ -75,6 +75,12 @@ export type PlaceCard =
   | { type: 'wish'; place: Place; rows: WishRecord[] }
   | { type: 'moment'; place: Place; rows: MomentRecord[] }
   | { type: 'none'; place: Place; rows: [] }
+
+/** 다른 화면에서 장소를 골라 지도 홈으로 올 때 넘기는 값. useOpenPlace 로 보내요 */
+export interface MapPageState {
+  openPlace?: PlaceEntry
+  cardType?: PlaceCardType
+}
 
 /** 알림 (지도-07). 문구 두 줄은 푸시와 같이 서버가 만들어 주는 모양으로 제안했어요 (확정 전) */
 export interface AppNotification {

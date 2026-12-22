@@ -16,6 +16,7 @@ export interface Group {
   name: string // 1~20자 (모임-01)
   imageUrl: string | null
   memberCount: number
+  lastMessageAt: string // 최근 대화 순 정렬에 써요
 }
 
 /** 장소 카드 종류 (지도-04) */
@@ -72,7 +73,7 @@ export interface Appointment {
 export type ChatMessage =
   | ChatMessageBase<'TEXT', { text: string }>
   | ChatMessageBase<'IMAGE', { imageUrls: string[] }>
-  | ChatMessageBase<'PLACE', { place: Place }>
+  | ChatMessageBase<'PLACE', { place: Place; cardType: Uppercase<PlaceCardType> }> // 누르면 useOpenSharedPlace (features/map)
   | ChatMessageBase<'MOMENT', { momentId: string; imageUrl: string }>
   | ChatMessageBase<'SYSTEM', { text: string }>
 

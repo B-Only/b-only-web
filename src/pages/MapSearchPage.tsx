@@ -3,17 +3,16 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useSavedPlaces, useSearchPlaces } from '@/features/map/api/places'
 import { ClearIcon, CloseIcon, PinIcon, SearchIcon } from '@/features/map/components/icons'
 import { SearchBar } from '@/features/map/components/SearchBar'
-import { cardsOf, visibleCards } from '@/features/map/lib/cards'
+import { cardsOf } from '@/features/map/lib/cards'
+import { useOpenPlace } from '@/features/map/hooks/useOpenPlace'
 import { KIND_LABEL } from '@/features/map/lib/messages'
 import { recentKey, useRecentSearchStore, type RecentSearch } from '@/features/map/recentSearch'
-import { NO_FILTER, useMapFilterStore } from '@/features/map/store'
 import type { PlaceEntry } from '@/features/map/types'
 import { formatShortAddress } from '@/shared/lib/text'
 import { useDebounced } from '@/shared/lib/useDebounced'
 import { useDelayedFlag } from '@/shared/lib/useDelayedFlag'
 import type { Place } from '@/shared/types'
-import { ErrorState, Skeleton, toast } from '@/shared/ui'
-import type { MapPageState } from './MapPage'
+import { ErrorState, Skeleton } from '@/shared/ui'
 
 const SEARCH_DELAY = 300 // 글자를 치고 0.3초 멈추면 검색 (P-목록-02)
 
@@ -41,14 +40,11 @@ export default function MapSearchPage() {
     navigate(`/map/search/result?q=${encodeURIComponent(next)}`)
   }
 
-  /** 장소 하나 → 지도 홈에서 그 장소 카드. 필터에 가려지는 곳이면 필터를 풀어요 (P-지도-06) */
+  /** 장소 하나 → 지도 홈에서 그 장소 카드 */
+  const openOnMap = useOpenPlace()
   const openPlace = (entry: PlaceEntry) => {
     addRecent({ type: 'place', place: entry.place })
-    if (!visibleCards(entry, useMapFilterStore.getState()).length) {
-      useMapFilterStore.setState(NO_FILTER)
-      toast('필터를 풀고 선택한 장소를 보여드려요')
-    }
-    navigate('/map', { state: { openPlace: entry } satisfies MapPageState })
+    openOnMap(entry, '필터를 풀고 선택한 장소를 보여드려요')
   }
 
   /** 최근 검색에는 장소 정보만 있어서 저장 기록을 찾아 붙여요 */
