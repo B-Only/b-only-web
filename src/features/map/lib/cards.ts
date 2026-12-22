@@ -28,6 +28,24 @@ export const compareAppointment = (a: AppointmentRecord, b: AppointmentRecord) =
 /** 모먼트 줄 : 최신순 */
 export const compareMoment = (a: MomentRecord, b: MomentRecord) => newest(a.visitedAt, b.visitedAt)
 
+/** 카드를 연 순간의 위시 줄 순서. 좋아요를 눌러도 줄이 움직이지 않고, 다음에 열 때 반영돼요 (1-7-5) */
+export const wishOrderOf = (entries: PlaceEntry[]) =>
+  entries
+    .flatMap((entry) => entry.records)
+    .filter((r) => r.type === 'WISH')
+    .sort(compareWish)
+    .map((wish) => wish.wishId)
+
+/** 위시 카드의 줄을 정해 둔 순서로. 카드를 연 뒤에 새로 담은 모임은 맨 아래로 가요 */
+export function keepWishOrder(card: PlaceCard, order: number[]): PlaceCard {
+  if (card.type !== 'wish') return card
+  const position = (wish: WishRecord) => {
+    const index = order.indexOf(wish.wishId)
+    return index < 0 ? order.length : index
+  }
+  return { ...card, rows: [...card.rows].sort((a, b) => position(a) - position(b)) }
+}
+
 // ── 카드 만들기 ────────────────────────────────────────────────
 
 /** 장소 하나의 카드들. 순서는 약속 → 위시 → 모먼트, 저장 안 한 곳은 기본 카드 1장 (P-카드-02) */

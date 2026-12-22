@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { formatConfirmedDay, formatVisited } from '@/shared/lib/date'
 import {
@@ -21,8 +21,8 @@ export interface PlaceCardActions {
   onLike: (wish: WishRecord) => void
   onMakeAppointment: (card: PlaceCard) => void
   onOpenRecord: (record: AppointmentRecord | MomentRecord) => void
-  /** 약속 · 모먼트가 3개 이상일 때 전체 목록 */
-  onShowAll: (card: PlaceCard) => void
+  /** 줄이 3개 이상일 때 전체 목록 시트 */
+  onShowAll: () => void
 }
 
 const PREVIEW_ROWS = 2 // 여러 모임이면 줄은 2개까지
@@ -131,28 +131,18 @@ function recordText(record: WishRecord | AppointmentRecord | MomentRecord) {
 
 /** 모임이 여럿일 때 모임별 줄 (1-10-1 ~ 3) */
 function CardRows({ card, actions }: { card: PlaceCard; actions: PlaceCardActions }) {
-  const [showAll, setShowAll] = useState(false)
-
   return (
     <div className="rounded-card mt-3 max-h-48 overflow-y-auto bg-gray-50 px-3 py-1">
       {card.type === 'wish' ? (
         <>
-          {(showAll ? card.rows : card.rows.slice(0, PREVIEW_ROWS)).map((wish) => (
-            <div key={wish.wishId} className="flex items-center gap-2">
-              <RowText
-                name={wish.group.name}
-                detail={formatLikes(wish.likeCount, wish.group.memberCount)}
-              />
-              <LikeButton wish={wish} onLike={actions.onLike} small />
-            </div>
-          ))}
+          <WishRows rows={card.rows.slice(0, PREVIEW_ROWS)} onLike={actions.onLike} />
           {card.rows.length > PREVIEW_ROWS && (
             <button
               type="button"
-              onClick={() => setShowAll(!showAll)}
+              onClick={actions.onShowAll}
               className="text-caption h-9 w-full text-gray-600"
             >
-              {showAll ? '접기' : '더보기'}
+              더보기
             </button>
           )}
         </>
@@ -164,6 +154,25 @@ function CardRows({ card, actions }: { card: PlaceCard; actions: PlaceCardAction
       )}
     </div>
   )
+}
+
+/** 모임별 좋아요 수와 좋아요 버튼. 카드 안과 전체 보기 시트가 같이 써요 (1-7-5, 1-7-5-1) */
+export function WishRows({
+  rows,
+  onLike,
+}: {
+  rows: WishRecord[]
+  onLike: (wish: WishRecord) => void
+}) {
+  return rows.map((wish) => (
+    <div key={wish.wishId} className="flex items-center gap-2">
+      <RowText
+        name={wish.group.name}
+        detail={formatLikes(wish.likeCount, wish.group.memberCount)}
+      />
+      <LikeButton wish={wish} onLike={onLike} small />
+    </div>
+  ))
 }
 
 /** 누르면 약속 · 모먼트 상세로 가는 줄. 카드 안과 전체 보기 시트가 같이 써요 */
@@ -228,7 +237,7 @@ function CardButtons({ card, actions }: { card: PlaceCard; actions: PlaceCardAct
         main('약속 잡기', () => actions.onMakeAppointment(card), card.place.isClosed)}
       {(card.type === 'appointment' || card.type === 'moment') &&
         (card.rows.length > 1
-          ? main(`${KIND_LABEL[card.type]} 더보기`, () => actions.onShowAll(card))
+          ? main(`${KIND_LABEL[card.type]} 더보기`, actions.onShowAll)
           : main(`${KIND_LABEL[card.type]} 보기`, () => actions.onOpenRecord(card.rows[0])))}
       {card.type === 'none' &&
         main(
@@ -261,12 +270,12 @@ function LikeButton({
     >
       <span
         className={cn(
-          'bg-bg flex items-center justify-center rounded-full border',
+          'bg-bg border-line flex items-center justify-center rounded-full border',
           small ? 'size-8' : 'size-11',
-          wish.isLikedByMe ? 'border-primary text-primary' : 'border-line text-gray-700',
+          wish.isLikedByMe ? 'text-primary' : 'text-gray-700',
         )}
       >
-        <LikeIcon className="size-4" />
+        <LikeIcon filled={wish.isLikedByMe} className="size-4" />
       </span>
     </button>
   )

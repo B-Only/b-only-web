@@ -8,7 +8,13 @@ import { BottomSheet, EmptyState, ErrorState, Skeleton, type SheetSnap } from '@
 import type { toLists, WishGroup } from '../lib/lists'
 import { KIND_LABEL } from '../lib/messages'
 import type { KindFilter } from '../store'
-import type { AppointmentRecord, MomentRecord, PlaceRecord, RecordGroup } from '../types'
+import type {
+  AppointmentRecord,
+  MomentRecord,
+  PlaceRecord,
+  RecordGroup,
+  WishRecord,
+} from '../types'
 import { GroupAvatar } from './GroupAvatar'
 import { LikeIcon, NoAppointmentArt, NoMomentArt, NoWishArt } from './icons'
 
@@ -28,6 +34,7 @@ export function MapListSheet({
   isRetrying,
   onRetry,
   onSelect,
+  onLike,
 }: {
   snap: SheetSnap
   onSnapChange: (snap: SheetSnap) => void
@@ -39,6 +46,7 @@ export function MapListSheet({
   isRetrying: boolean
   onRetry: () => void
   onSelect: (place: Place, record: PlaceRecord) => void
+  onLike: (wish: WishRecord) => void
 }) {
   const expanded = snap === 'expanded'
   const showSkeleton = useDelayedFlag(!lists && !isError)
@@ -53,7 +61,12 @@ export function MapListSheet({
       return (
         <ul className="space-y-3">
           {lists.wishGroups.map((group) => (
-            <WishGroupCard key={group.group.groupId} {...group} onSelect={onSelect} />
+            <WishGroupCard
+              key={group.group.groupId}
+              {...group}
+              onSelect={onSelect}
+              onLike={onLike}
+            />
           ))}
         </ul>
       )
@@ -175,7 +188,11 @@ function WishGroupCard({
   group,
   items,
   onSelect,
-}: WishGroup & { onSelect: (place: Place, record: PlaceRecord) => void }) {
+  onLike,
+}: WishGroup & {
+  onSelect: (place: Place, record: PlaceRecord) => void
+  onLike: (wish: WishRecord) => void
+}) {
   const [showAll, setShowAll] = useState(false)
   const visible = showAll ? items : items.slice(0, WISH_PREVIEW)
 
@@ -184,25 +201,29 @@ function WishGroupCard({
       <h3 className="text-title-3">{group.name}</h3>
       <ul className="divide-line divide-y">
         {visible.map(({ place, record }) => (
-          <li key={record.wishId}>
+          <li key={record.wishId} className="flex">
             <button
               type="button"
               onClick={() => onSelect(place, record)}
-              className="flex w-full items-center gap-3 py-2.5 text-left"
+              className="flex min-w-0 flex-1 items-center py-2.5 text-left"
             >
               <PlaceText
                 name={place.name}
                 detail={formatLikes(record.likeCount, group.memberCount)}
               />
-              <span
-                className={cn(
-                  'text-body-2 flex shrink-0 items-center gap-1',
-                  record.isLikedByMe ? 'text-primary' : 'text-gray-500',
-                )}
-              >
-                <LikeIcon className="size-4" />
-                {record.likeCount}
-              </span>
+            </button>
+            <button
+              type="button"
+              aria-label={`${place.name} 좋아요 ${record.likeCount}`}
+              aria-pressed={record.isLikedByMe}
+              onClick={() => onLike(record)}
+              className={cn(
+                'text-body-2 flex shrink-0 items-center gap-1 pl-3',
+                record.isLikedByMe ? 'text-primary' : 'text-gray-500',
+              )}
+            >
+              <LikeIcon filled={record.isLikedByMe} className="size-4" />
+              {record.likeCount}
             </button>
           </li>
         ))}

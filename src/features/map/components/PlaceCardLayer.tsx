@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { BottomSheet } from '@/shared/ui'
 import type { PlaceCardsState } from '../hooks/usePlaceCards'
 import { PlaceCardCarousel } from './PlaceCardCarousel'
-import { RecordLinks } from './PlaceCardView'
+import { RecordLinks, WishRows } from './PlaceCardView'
 import { ShareSheet } from './ShareSheet'
 import { WishSheet } from './WishSheet'
 
@@ -51,11 +51,16 @@ export function PlaceCardLayer({
           onClose={shareSheet.close}
         />
       )}
-      <BottomSheet open={rowsCard !== null} onClose={allRows.close} title={rowsCard?.place.name}>
-        {(rowsCard?.type === 'appointment' || rowsCard?.type === 'moment') && (
-          <RecordLinks rows={rowsCard.rows} onOpen={actions.onOpenRecord} />
-        )}
-      </BottomSheet>
+      {rowsCard && (
+        <BottomSheet open onClose={allRows.close} title={rowsCard.place.name} showClose>
+          <div className="divide-line divide-y">
+            {rowsCard.type === 'wish' && <WishRows rows={rowsCard.rows} onLike={actions.onLike} />}
+            {(rowsCard.type === 'appointment' || rowsCard.type === 'moment') && (
+              <RecordLinks rows={rowsCard.rows} onOpen={actions.onOpenRecord} />
+            )}
+          </div>
+        </BottomSheet>
+      )}
     </>
   )
 }

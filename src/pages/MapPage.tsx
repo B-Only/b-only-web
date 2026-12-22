@@ -188,6 +188,7 @@ export default function MapPage() {
             isRetrying={saved.isFetching}
             onRetry={() => refetch()}
             onSelect={selectFromList}
+            onLike={cards.actions.onLike}
           />
         </>
       )}
