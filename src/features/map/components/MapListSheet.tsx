@@ -13,7 +13,7 @@ import { GroupAvatar } from './GroupAvatar'
 import { LikeIcon } from './icons'
 
 export type ListTab = Exclude<KindFilter, 'all'>
-export const LIST_SHEET_HEIGHT = 84 // 접힌 높이 : 손잡이 + 탭
+export const LIST_SHEET_HEIGHT = 148 // 접힌 높이 : 손잡이 + 목록 탭 + 그 위에 떠 있는 하단 탭
 const TABS: ListTab[] = ['wish', 'appointment', 'moment']
 const WISH_PREVIEW = 3 // 모임마다 3개까지 보여주고 [더보기] (P-목록-01)
 
@@ -114,7 +114,8 @@ export function MapListSheet({
           })}
         </div>
       </div>
-      {expanded && content()}
+      {/* 끝까지 내리면 마지막 줄이 하단 탭 위로 올라와요 */}
+      {expanded && <div className="pb-(--bottom-tab-space)">{content()}</div>}
     </BottomSheet>
   )
 }

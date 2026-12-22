@@ -24,7 +24,7 @@ export function PlaceCardLayer({
   return (
     <>
       {cards.length > 0 && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
+        <div className="pointer-events-none absolute inset-x-0 bottom-(--bottom-tab-space,0px) z-20">
           {above && <div className="pointer-events-auto ml-auto w-fit pr-4">{above}</div>}
           <PlaceCardCarousel
             key={selection?.entries.map((e) => e.place.placeId).join()}

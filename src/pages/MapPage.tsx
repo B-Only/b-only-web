@@ -144,7 +144,7 @@ export default function MapPage() {
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div className="absolute inset-0 overflow-hidden">
       <MapView focus={focus} onViewChange={setView} onMapClick={cards.close}>
         <MapPins
           spots={spots}
