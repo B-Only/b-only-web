@@ -10,7 +10,8 @@ import {
   type ReactNode,
 } from 'react'
 import { DEFAULT_ZOOM, SEOUL_CITY_HALL, type LatLng } from '../constants'
-import { centerBelow, toLatLng, toPixel } from '../lib/mercator'
+import { centerBelow, fitView, toLatLng, toPixel } from '../lib/mercator'
+import { useLastViewStore } from '../store'
 import type { MapViewProps } from './MapView'
 
 /**
@@ -24,12 +25,15 @@ const MIN_ZOOM = 12
 const MAX_ZOOM = 20
 const GRID = 80
 
-export function DevMap({ focus, onViewChange, onMapClick, children }: MapViewProps) {
+export function DevMap({ focus, fit, onViewChange, onMapClick, children }: MapViewProps) {
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
-  const [view, setView] = useState({ center: SEOUL_CITY_HALL, zoom: DEFAULT_ZOOM })
-  const [lastFocus, setLastFocus] = useState(focus)
+  const [view, setView] = useState(
+    () => useLastViewStore.getState().view ?? { center: SEOUL_CITY_HALL, zoom: DEFAULT_ZOOM },
+  )
+  const [lastFocus, setLastFocus] = useState<typeof focus>()
+  const [lastFit, setLastFit] = useState<typeof fit>()
 
   if (focus && focus !== lastFocus) {
     setLastFocus(focus)
@@ -37,6 +41,11 @@ export function DevMap({ focus, onViewChange, onMapClick, children }: MapViewPro
       const zoom = Math.max(v.zoom, focus.minZoom ?? 0)
       return { center: centerBelow(focus, zoom, focus.offsetY ?? 0), zoom }
     })
+  }
+
+  if (fit?.length && fit !== lastFit && size.width) {
+    setLastFit(fit)
+    setView(fitView(fit, size))
   }
 
   useLayoutEffect(() => {
@@ -66,12 +75,13 @@ export function DevMap({ focus, onViewChange, onMapClick, children }: MapViewPro
       const sw = toLatLng({ x: origin.x, y: origin.y + size.height }, view.zoom)
       const ne = toLatLng({ x: origin.x + size.width, y: origin.y }, view.zoom)
       onViewChange?.({
+        center: view.center,
         zoom: view.zoom,
         bounds: { swLat: sw.lat, swLng: sw.lng, neLat: ne.lat, neLng: ne.lng },
       })
     }, 200)
     return () => clearTimeout(timer)
-  }, [origin, size, view.zoom, onViewChange])
+  }, [origin, size, view, onViewChange])
 
   const zoomBy = (step: number) =>
     setView((v) => ({ ...v, zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v.zoom + step)) }))

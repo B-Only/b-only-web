@@ -51,6 +51,13 @@ export interface PlaceEntry {
   records: PlaceRecord[] // 저장 안 한 곳은 []
 }
 
+/** 장소 검색 결과 (지도-06) */
+export interface PlaceSearchResult {
+  totalCount: number
+  saved: PlaceEntry[] // 우리 모임이 저장한 곳
+  others: Place[]
+}
+
 /** 위시에 담을 모임 고르기의 한 줄 (위시-01) */
 export interface PlaceGroup {
   groupId: string

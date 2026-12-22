@@ -48,8 +48,7 @@ export function MapListSheet({
       if (isError) return <ErrorState onRetry={onRetry} retrying={isRetrying} />
       return showSkeleton ? <ListSkeleton /> : null
     }
-    // ⚠️ 빈 화면 문구는 피그마(0-13, 1-2 ~ 1-4 빈 화면)와 대조하고 확정해요
-    if (!lists.counts[tab]) return <EmptyState title={`아직 ${EMPTY_LABEL[tab]} 없어요`} />
+    if (!lists.counts[tab]) return <EmptyState {...EMPTY[tab]} /> // TODO: 디자이너에게 빈 화면 그림 받기
     if (tab === 'wish') {
       return (
         <ul className="space-y-3">
@@ -120,10 +119,17 @@ export function MapListSheet({
   )
 }
 
-const EMPTY_LABEL: Record<ListTab, string> = {
-  wish: '담은 위시가',
-  appointment: '잡은 약속이',
-  moment: '남긴 모먼트가',
+/** 1-2 · 1-3 · 1-4 빈 화면 */
+const EMPTY: Record<ListTab, { title: string; description: string }> = {
+  wish: { title: '아직 담은 위시가 없어요', description: '장소를 검색해서 위시에 담아보세요' },
+  appointment: {
+    title: '아직 잡힌 약속이 없어요',
+    description: '위시에서 [약속 잡기]로 만들 수 있어요',
+  },
+  moment: {
+    title: '아직 모먼트가 없어요',
+    description: '약속에 다녀오면 함께 찍은 사진으로 모먼트가 만들어져요',
+  },
 }
 
 const appointmentText = (record: AppointmentRecord) =>

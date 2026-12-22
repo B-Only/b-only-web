@@ -46,6 +46,11 @@ export const ChevronDownIcon = (p: IconProps) => (
     <path d="m6 9 6 6 6-6" />
   </Line>
 )
+export const ChevronLeftIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="m15 6-6 6 6 6" />
+  </Line>
+)
 export const ChevronRightIcon = (p: IconProps) => (
   <Line {...p}>
     <path d="m9 6 6 6-6 6" />
@@ -55,6 +60,29 @@ export const CloseIcon = (p: IconProps) => (
   <Line {...p}>
     <path d="M6 6l12 12M18 6 6 18" />
   </Line>
+)
+/** 회색 동그라미 안의 ✕ (입력 지우기) */
+export const ClearIcon = (p: IconProps) => (
+  <Solid {...p}>
+    <path
+      fillRule="evenodd"
+      d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20ZM8.7 7.3 7.3 8.7l3.3 3.3-3.3 3.3 1.4 1.4 3.3-3.3 3.3 3.3 1.4-1.4-3.3-3.3 3.3-3.3-1.4-1.4-3.3 3.3-3.3-3.3Z"
+    />
+  </Solid>
+)
+/** 검색 결과 없음 그림 */
+export const NoResultArt = (p: IconProps) => (
+  <svg viewBox="0 0 48 48" aria-hidden {...p}>
+    <path d="m30 30 12 12" stroke="var(--color-gray-600)" strokeWidth="6" strokeLinecap="round" />
+    <circle
+      cx="20"
+      cy="20"
+      r="14"
+      fill="var(--color-gray-200)"
+      stroke="var(--color-gray-400)"
+      strokeWidth="4"
+    />
+  </svg>
 )
 export const ShareIcon = (p: IconProps) => (
   <Line {...p}>

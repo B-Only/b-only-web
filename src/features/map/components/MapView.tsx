@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useCallback, useEffect, type ReactNode } from 'react'
 import {
   AdvancedMarker,
   AdvancedMarkerAnchorPoint,
@@ -11,7 +11,8 @@ import {
 import { useOnline } from '@/shared/lib/useOnline'
 import { ErrorState, Skeleton } from '@/shared/ui'
 import { DEFAULT_ZOOM, SEOUL_CITY_HALL, type LatLng, type MapBounds } from '../constants'
-import { centerBelow } from '../lib/mercator'
+import { centerBelow, fitView } from '../lib/mercator'
+import { useLastViewStore } from '../store'
 import { DevMap, DevMarker, useDevMap } from './DevMap'
 
 /**
@@ -32,6 +33,7 @@ export interface MapFocus extends LatLng {
 }
 
 export interface MapViewState {
+  center: LatLng
   zoom: number
   bounds: MapBounds
 }
@@ -39,6 +41,8 @@ export interface MapViewState {
 export interface MapViewProps {
   /** 이 위치로 지도를 옮겨요. 새 객체를 넣을 때마다 옮겨서, 같은 곳을 다시 눌러도 움직여요 */
   focus?: MapFocus
+  /** 이 위치들이 한 화면에 다 보이게 맞춰요. 새 배열을 넣을 때마다 옮겨요 (검색 결과) */
+  fit?: LatLng[]
   /** 지도가 움직이다 멈출 때마다. 다시 만들어지지 않는 함수(setState 등)를 넣어 주세요 */
   onViewChange?: (view: MapViewState) => void
   /** 핀이 아닌 빈 곳을 눌렀을 때 */
@@ -51,8 +55,16 @@ const LIBRARIES = ['marker']
 // 커스텀 핀(AdvancedMarker)에 필요해요. 없으면 구글이 제공하는 개발용 ID를 써요
 const MAP_ID = import.meta.env.VITE_GOOGLE_MAP_ID || 'DEMO_MAP_ID'
 
-export function MapView(props: MapViewProps) {
+export function MapView({ onViewChange, ...rest }: MapViewProps) {
   const online = useOnline()
+  const rememberView = useCallback(
+    (view: MapViewState) => {
+      useLastViewStore.setState({ view: { center: view.center, zoom: view.zoom } })
+      onViewChange?.(view)
+    },
+    [onViewChange],
+  )
+  const props = { ...rest, onViewChange: rememberView }
 
   // P-예외-09: 인터넷 끊김 → 지도 자리에 안내 + [다시 시도]
   if (!online) {
@@ -78,8 +90,9 @@ export function MapView(props: MapViewProps) {
   )
 }
 
-function GoogleMap({ focus, onViewChange, onMapClick, children }: MapViewProps) {
+function GoogleMap({ focus, fit, onViewChange, onMapClick, children }: MapViewProps) {
   const status = useApiLoadingStatus()
+  const lastView = useLastViewStore.getState().view
   if (status === APILoadingStatus.FAILED || status === APILoadingStatus.AUTH_FAILURE) {
     return <MapFailed />
   }
@@ -89,18 +102,20 @@ function GoogleMap({ focus, onViewChange, onMapClick, children }: MapViewProps) 
       {status !== APILoadingStatus.LOADED && <Skeleton className="absolute inset-0 rounded-none" />}
       <Map
         mapId={MAP_ID}
-        defaultCenter={SEOUL_CITY_HALL}
-        defaultZoom={DEFAULT_ZOOM}
+        defaultCenter={lastView?.center ?? SEOUL_CITY_HALL}
+        defaultZoom={lastView?.zoom ?? DEFAULT_ZOOM}
         gestureHandling="greedy" // 한 손가락으로 지도 이동
         disableDefaultUI // 구글 기본 버튼은 숨기고 우리 버튼을 써요
         clickableIcons={false} // 구글 자체 장소 아이콘은 눌리지 않게
         onClick={onMapClick}
         onIdle={({ map }) => {
           const bounds = map.getBounds()
-          if (!bounds) return
+          const center = map.getCenter()
+          if (!bounds || !center) return
           const sw = bounds.getSouthWest()
           const ne = bounds.getNorthEast()
           onViewChange?.({
+            center: center.toJSON(),
             zoom: map.getZoom() ?? DEFAULT_ZOOM,
             bounds: { swLat: sw.lat(), swLng: sw.lng(), neLat: ne.lat(), neLng: ne.lng() },
           })
@@ -108,6 +123,7 @@ function GoogleMap({ focus, onViewChange, onMapClick, children }: MapViewProps) 
         className="h-full w-full"
       >
         <FocusOn target={focus} />
+        <FitTo points={fit} />
         {children}
       </Map>
     </div>
@@ -123,6 +139,16 @@ function FocusOn({ target }: { target?: MapFocus }) {
     if (zoom !== map.getZoom()) map.setZoom(zoom)
     map.panTo(centerBelow(target, zoom, target.offsetY ?? 0))
   }, [map, target])
+  return null
+}
+
+function FitTo({ points }: { points?: LatLng[] }) {
+  const map = useMap()
+  useEffect(() => {
+    if (!map || !points?.length) return
+    const { clientWidth: width, clientHeight: height } = map.getDiv()
+    map.moveCamera(fitView(points, { width, height }))
+  }, [map, points])
   return null
 }
 

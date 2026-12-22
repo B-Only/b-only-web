@@ -12,15 +12,21 @@ import { MapMarker } from './MapView'
 export const MapPins = memo(function MapPins({
   spots,
   selected,
+  showNames,
   onSelect,
 }: {
   spots: PinSpot[]
   /** 열린 카드의 장소. 그 핀이 커져요 */
-  selected: { spotKey: string; placeId: number } | null
+  selected?: { spotKey: string; placeId: number }
+  /** 검색 지도 : 모든 핀에 이름을 보여주고, 일반 핀은 업종 대신 장소 아이콘을 써요 (1-12-2) */
+  showNames?: boolean
   onSelect: (spot: PinSpot) => void
 }) {
   return spots.map((spot) => {
     const isSelected = selected?.spotKey === spot.key
+    const selectedId = isSelected ? selected.placeId : undefined
+    // 나란한 핀의 이름이 겹치지 않게 한 자리에 하나만 보여줘요
+    const namedId = selectedId ?? (showNames ? spot.pins[0].place.placeId : undefined)
     return (
       <MapMarker
         key={spot.key}
@@ -36,7 +42,9 @@ export const MapPins = memo(function MapPins({
             <PinShape
               key={pin.place.placeId}
               pin={pin}
-              selected={isSelected && selected.placeId === pin.place.placeId}
+              selected={selectedId === pin.place.placeId}
+              showName={namedId === pin.place.placeId}
+              plain={showNames}
               className={i > 0 ? '-ml-1.5' : 'z-10'}
             />
           ))}
@@ -56,10 +64,14 @@ const PIN_COLOR: Record<PlaceCardType, string> = {
 function PinShape({
   pin: { place, kind, hasDot },
   selected,
+  showName,
+  plain,
   className,
 }: {
   pin: Pin
   selected: boolean
+  showName: boolean
+  plain?: boolean
   className?: string
 }) {
   const color = place.isClosed
@@ -76,7 +88,11 @@ function PinShape({
         className,
       )}
     >
-      <PinIcon kind={kind} category={place.category} className={selected ? 'size-4.5' : 'size-3'} />
+      <PinIcon
+        kind={kind}
+        category={plain ? 'ETC' : place.category}
+        className={selected ? 'size-4.5' : 'size-3'}
+      />
       {hasDot && (
         <span
           className={cn(
@@ -85,7 +101,7 @@ function PinShape({
           )}
         />
       )}
-      {selected && (
+      {showName && (
         <span className="text-caption-2 absolute top-full mt-1 font-semibold whitespace-nowrap text-gray-900 [text-shadow:0_0_3px_#fff,0_0_3px_#fff]">
           {place.name}
         </span>

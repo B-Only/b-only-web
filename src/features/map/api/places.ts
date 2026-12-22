@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import {
   keepPreviousData,
   useMutation,
@@ -11,9 +12,10 @@ import { queryKeys } from '@/shared/api/queryKeys'
 import { failMessage } from '@/shared/lib/text'
 import type { Group, Place } from '@/shared/types'
 import { toast } from '@/shared/ui'
-import type { MapBounds } from '../constants'
 import { newest } from '../lib/cards'
-import type { PlaceEntry, PlaceGroup, PlaceRecord, WishRecord } from '../types'
+import { SEOUL_CITY_HALL, type MapBounds } from '../constants'
+import { useLastViewStore } from '../store'
+import type { PlaceEntry, PlaceGroup, PlaceRecord, PlaceSearchResult, WishRecord } from '../types'
 
 export const useGroups = () =>
   useQuery({ queryKey: queryKeys.groups(), queryFn: () => api.get<Group[]>('/groups') })
@@ -33,6 +35,38 @@ export const useNearbyPlaces = (bounds: MapBounds | null, enabled: boolean) =>
     enabled: enabled && bounds !== null,
     placeholderData: keepPreviousData, // 지도를 움직일 때 핀이 깜빡이지 않게
   })
+
+/**
+ * 장소 검색 (지도-06). 보고 있던 지도에서 가까운 순
+ * 저장 기록은 핀 목록(savedPlaces)의 최신 값을 써서, 위시에 담거나 빼면 검색 결과에도 바로 반영돼요
+ */
+export function useSearchPlaces(query: string) {
+  const saved = useSavedPlaces()
+  const search = useQuery({
+    queryKey: queryKeys.searchPlaces(query),
+    queryFn: () => {
+      const { lat, lng } = useLastViewStore.getState().view?.center ?? SEOUL_CITY_HALL
+      return api.get<PlaceSearchResult>('/places/search', { query, lat, lng })
+    },
+    enabled: query !== '',
+    placeholderData: keepPreviousData, // 글자를 더 칠 때 목록이 깜빡이지 않게
+  })
+
+  const entries = useMemo(() => {
+    if (!search.data) return undefined
+    const found: PlaceEntry[] = [
+      ...search.data.saved,
+      ...search.data.others.map((place) => ({ place, records: [] })),
+    ]
+    const latest = saved.data && new Map(saved.data.map((e) => [e.place.placeId, e.records]))
+    return found
+      .map((e) => (latest ? { ...e, records: latest.get(e.place.placeId) ?? [] } : e))
+      .filter((e) => e.records.length > 0 || !e.place.isClosed) // 저장 안 한 폐업 장소는 안 나와요
+      .sort((a, b) => Number(b.records.length > 0) - Number(a.records.length > 0)) // 우리 모임 장소가 맨 위
+  }, [search.data, saved.data])
+
+  return { ...search, entries }
+}
 
 /**
  * 카드에 보여줄 장소들. 이미 받은 정보로 바로 열고, 열 때마다 새로 불러와요 (P-지도-07).

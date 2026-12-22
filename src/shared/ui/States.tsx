@@ -3,16 +3,19 @@ import { Button } from './Button'
 
 /** 데이터가 없을 때 (A 담당 공통 컴포넌트) */
 export function EmptyState({
+  icon,
   title,
   description,
   action,
 }: {
+  icon?: ReactNode
   title: string
   description?: string
   action?: ReactNode
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
+      {icon && <div className="mb-3">{icon}</div>}
       <p className="text-body-1 font-semibold text-gray-800">{title}</p>
       {description && <p className="text-body-2 text-gray-500">{description}</p>}
       {action && <div className="mt-3">{action}</div>}
