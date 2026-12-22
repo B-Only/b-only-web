@@ -94,6 +94,7 @@
   /* 그림자 */
   --shadow-card: 0 4px 16px rgb(0 0 0 / 0.12);
   --shadow-float: 0 2px 8px rgb(0 0 0 / 0.16);
+  --shadow-tab: 0 0 8px rgb(0 0 0 / 0.18); /* 하단 탭 */
 }
 
 /* 앱 전체 기본값 */
