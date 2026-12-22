@@ -1,3 +1,4 @@
+import { dayjs } from '@/shared/lib/date'
 import type { Place, PlaceCardType } from '@/shared/types'
 import type { MapFilter } from '../store'
 import type { PlaceCard, PlaceEntry } from '../types'
@@ -7,6 +8,8 @@ export interface Pin {
   place: Place
   /** 핀 모양. none = 일반 핀 */
   kind: PlaceCardType
+  /** today = 오늘 만나는 약속(하늘색), locked = 공개 전 모먼트(자물쇠) */
+  variant?: 'today' | 'locked'
   /** 카드가 2장 이상이면 오른쪽 위 검은 점 (지도-03) */
   hasDot: boolean
 }
@@ -38,13 +41,28 @@ const pinKindOf = (card: PlaceCard): PlaceCardType =>
     ? 'none'
     : card.type
 
+/** 여러 모임이면 약속은 하나라도 오늘일 때, 모먼트는 전부 공개 전일 때만 */
+const pinVariantOf = (cards: PlaceCard[], kind: PlaceCardType): Pin['variant'] => {
+  const card = cards.find((c) => c.type === kind)
+  if (card?.type === 'appointment') {
+    const today = dayjs().format('YYYY-MM-DD')
+    return card.rows.some((r) => r.status === 'CONFIRMED' && r.date === today) ? 'today' : undefined
+  }
+  if (card?.type === 'moment') return card.rows.some((r) => r.isOpened) ? undefined : 'locked'
+}
+
 export function toPin(entry: PlaceEntry, filter: MapFilter): Pin | null {
   const cards = visibleCards(entry, filter)
   if (!cards.length) return null
   const kind = cards
     .map(pinKindOf)
     .reduce((top, next) => (PIN_PRIORITY[next] > PIN_PRIORITY[top] ? next : top))
-  return { place: entry.place, kind, hasDot: cards.length > 1 }
+  return {
+    place: entry.place,
+    kind,
+    variant: pinVariantOf(cards, kind),
+    hasDot: cards.length > 1,
+  }
 }
 
 /** 장소 목록 → 지도에 찍을 핀. 저장한 곳을 앞에, 일반 장소를 뒤에 넣어 주세요 */

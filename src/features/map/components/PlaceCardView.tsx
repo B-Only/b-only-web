@@ -51,9 +51,12 @@ export function PlaceCardView({
       <span aria-hidden className="mx-auto block h-1 w-8 rounded-full bg-gray-300" />
       <div className="relative -mr-1.5 flex h-11 items-center justify-end">
         <div className="absolute inset-x-0 flex justify-center">{pager}</div>
-        <RoundButton label="위시에 저장" onClick={() => actions.onWish(card)}>
-          <WishIcon filled={isSaved} className="size-4" />
-        </RoundButton>
+        {/* 저장 안 한 곳은 아래에 [위시에 저장]이 있어서 여기에는 ✕ 만 둬요 (1-12-3) */}
+        {type !== 'none' && (
+          <RoundButton label="위시에 저장" onClick={() => actions.onWish(card)}>
+            <WishIcon filled={isSaved} className="size-4" />
+          </RoundButton>
+        )}
         <RoundButton label="닫기" onClick={actions.onClose}>
           <CloseIcon className="size-4 text-gray-700" />
         </RoundButton>

@@ -213,6 +213,20 @@ export function PinIcon({
   return <CategoryIcon category={category} {...p} />
 }
 
+/** 공개 전 모먼트 핀 */
+export const LockIcon = (p: IconProps) => (
+  <Solid viewBox="301.5 277 24 24" {...p}>
+    <path
+      d="M309 287.975V283.975C309 278.675 318 278.675 318 283.975V287.975"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+    <rect x="306" y="287" width="15" height="11" rx="3" />
+  </Solid>
+)
+
 // ─── 검색 목록 (1-12, 1-12-1) ───
 
 /** 검색 목록 왼쪽 아이콘. word = 검색어 기록, none = 일반 장소 */

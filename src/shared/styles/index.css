@@ -43,6 +43,7 @@
   --color-pin-wish: #f49bf0;
   --color-pin-appointment: #ffe97a;
   --color-pin-moment: #8ecbff;
+  --color-pin-today: #86e0ff; /* 오늘 약속 */
 
   /* 지금 공통 컴포넌트가 쓰는 이름 → 위 토큰을 가리켜요 */
   --color-primary: var(--color-blue-normal);

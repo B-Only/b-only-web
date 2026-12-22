@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { cn } from '@/shared/lib/cn'
 import type { PlaceCardType } from '@/shared/types'
 import { PIN_PRIORITY, type Pin, type PinSpot } from '../lib/pins'
-import { PinIcon } from './icons'
+import { LockIcon, PinIcon } from './icons'
 import { MapMarker } from './MapView'
 
 /**
@@ -63,9 +63,13 @@ const PIN_COLOR: Record<PlaceCardType, string> = {
   moment: 'bg-pin-moment text-gray-900',
   none: 'bg-gray-200 text-gray-800',
 }
+const VARIANT_COLOR: Record<NonNullable<Pin['variant']>, string> = {
+  today: 'bg-pin-today text-gray-900',
+  locked: 'bg-gray-200 text-gray-700',
+}
 
 function PinShape({
-  pin: { place, kind, hasDot },
+  pin: { place, kind, variant, hasDot },
   selected,
   showName,
   showCategory,
@@ -81,7 +85,11 @@ function PinShape({
     ? 'bg-gray-300 text-gray-500' // 폐업 (P-지도-08)
     : selected && kind === 'none'
       ? 'bg-gray-800 text-white'
-      : PIN_COLOR[kind]
+      : variant
+        ? VARIANT_COLOR[variant]
+        : PIN_COLOR[kind]
+  // 핀 지름의 60%. 테두리보다 안쪽 칸이 좁아서 줄어들지 않게 해요
+  const iconSize = selected ? 'size-[19.2px] shrink-0' : 'size-3 shrink-0'
   return (
     <span
       className={cn(
@@ -91,12 +99,15 @@ function PinShape({
         className,
       )}
     >
-      <PinIcon
-        kind={kind}
-        category={showCategory ? place.category : 'ETC'}
-        // 핀 지름의 60%. 테두리보다 안쪽 칸이 좁아서 줄어들지 않게 해요
-        className={selected ? 'size-[19.2px] shrink-0' : 'size-3 shrink-0'}
-      />
+      {variant === 'locked' ? (
+        <LockIcon className={iconSize} />
+      ) : (
+        <PinIcon
+          kind={kind}
+          category={showCategory ? place.category : 'ETC'}
+          className={iconSize}
+        />
+      )}
       {hasDot && (
         <span
           className={cn(
