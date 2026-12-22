@@ -150,7 +150,8 @@ export default function MapPage() {
         focus={focus}
         coveredBottom={cards.cards.length ? 0 : LIST_SHEET_HEIGHT}
         onViewChange={setView}
-        onMapClick={cards.close}
+        // 지도 빈 곳을 누르면 카드가 있으면 카드를 닫고, 없으면 펼친 목록을 접어요
+        onMapClick={cards.cards.length ? cards.close : () => setSnap('collapsed')}
       >
         <MapPins
           spots={spots}
