@@ -2,6 +2,7 @@ import { delay, http } from 'msw'
 import type { User } from '@/shared/types'
 import { groups } from './data/groups'
 import { mapHandlers } from './map'
+import { notificationHandlers } from './notifications'
 import { apiUrl, ok } from './utils'
 
 /**
@@ -24,4 +25,5 @@ export const handlers = [
   }),
 
   ...mapHandlers, // A · 지도
+  ...notificationHandlers, // A · 알림
 ]

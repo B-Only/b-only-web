@@ -423,7 +423,7 @@ fix: 토스트 문구 마침표 제거
 | 모먼트 공유 (모먼트-05) → 채팅 | C → B | `ChatMessage`의 `MOMENT` 타입 |
 | 로그인 정보, 현재 모임 | C → 전원 | `useAuthStore`, `useGroupStore` |
 | 사진 크롭·업로드 | C → B | `ImageCropper` props |
-| 알림 목록 (지도-07) → 각 화면 이동 | A → 전원 | 아래 라우트 주소 표 |
+| 알림 목록 (지도-07) → 각 화면 이동 | A → 전원 | 아래 라우트 주소 표. 콕 찌르기 알림은 채팅방에 `state: { pickDates: true }`를 넘겨요 → 되는 날 고르기 시트 열기 (B) |
 | 장소·약속·메시지 타입 | 전원 | `shared/types/`에 하나만 두기 |
 
 ### 라우트 주소

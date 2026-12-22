@@ -75,3 +75,24 @@ export type PlaceCard =
   | { type: 'wish'; place: Place; rows: WishRecord[] }
   | { type: 'moment'; place: Place; rows: MomentRecord[] }
   | { type: 'none'; place: Place; rows: [] }
+
+/** 알림 (지도-07). 문구 두 줄은 푸시와 같이 서버가 만들어 주는 모양으로 제안했어요 (확정 전) */
+export interface AppNotification {
+  notificationId: number
+  group: Pick<RecordGroup, 'groupId' | 'name' | 'imageUrl'>
+  title: string // 민지님이 콕 찔렀어요 👉
+  subtitle: string // 204 · 소소한 파스타 성수 · 되는 날을 골라 주세요
+  createdAt: string
+  isRead: boolean
+  target: NotificationTarget | null // null 이면 눌러도 이동하지 않아요 (약속 취소)
+}
+
+export type NotificationTarget =
+  | { kind: 'CHAT'; groupId: string; pickDates?: boolean } // pickDates : 되는 날 고르기 시트까지 열기 (콕 찌르기)
+  | { kind: 'MOMENT'; momentId: string }
+
+export interface NotificationPage {
+  items: AppNotification[]
+  nextCursor: string | null
+  hasUnread: boolean // 아직 안 불러온 알림까지 포함해서
+}
