@@ -46,7 +46,7 @@ export function MapListSheet({
   const content = () => {
     if (!lists) {
       if (isError) return <ErrorState onRetry={onRetry} retrying={isRetrying} />
-      return showSkeleton ? <ListSkeleton /> : null
+      return showSkeleton ? <ListSkeleton tab={tab} /> : null
     }
     if (!lists.counts[tab]) return <EmptyState {...EMPTY[tab]} />
     if (tab === 'wish') {
@@ -254,15 +254,37 @@ function PlaceText({ name, detail }: { name: ReactNode; detail: ReactNode }) {
   )
 }
 
-function ListSkeleton() {
-  return (
-    <div className="space-y-5 pt-2">
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="space-y-2">
-          <Skeleton className="h-4 w-2/5" />
-          <Skeleton className="h-3 w-3/5" />
-        </div>
-      ))}
+/** 불러오는 중 : 위시는 모임 카드, 약속 · 모먼트는 모임 사진이 있는 줄 모양 (1-2 · 1-3 · 1-4) */
+function ListSkeleton({ tab }: { tab: ListTab }) {
+  if (tab === 'wish') {
+    return (
+      <div className="space-y-3">
+        {[0, 1].map((card) => (
+          <div key={card} className="rounded-card bg-gray-100 px-4 py-3">
+            <Skeleton className="my-1 h-4 w-2/5" />
+            {[0, 1, 2].map((row) => (
+              <div key={row} className="flex items-center gap-3 py-2.5">
+                <TextSkeleton />
+                <Skeleton className="h-3.5 w-7 rounded-full" />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    )
+  }
+  return [0, 1, 2, 3, 4].map((row) => (
+    <div key={row} className="flex items-center gap-3 py-3">
+      <Skeleton className="size-10 shrink-0 rounded-full" />
+      <TextSkeleton />
     </div>
-  )
+  ))
 }
+
+/** PlaceText 자리 : 장소 이름 + 설명 */
+const TextSkeleton = () => (
+  <div className="flex-1 space-y-2">
+    <Skeleton className="h-3.5 w-3/5" />
+    <Skeleton className="h-2.5 w-2/5" />
+  </div>
+)
