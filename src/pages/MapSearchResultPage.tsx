@@ -91,7 +91,8 @@ function SearchResultMap({ query }: { query: string }) {
 
   const myLocationButton = <MyLocationButton loading={my.locating} onClick={my.goToMyPosition} />
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    // 카드를 조금 띄워서 그 아래에 구글 로고가 보이게 해요
+    <div className="relative h-full w-full overflow-hidden [--bottom-tab-space:1rem]">
       <MapView focus={focus} fit={fit} onMapClick={cards.close}>
         <MapPins
           spots={spots}

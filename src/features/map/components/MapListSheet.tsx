@@ -17,6 +17,7 @@ import type {
 } from '../types'
 import { GroupAvatar } from './GroupAvatar'
 import { LikeIcon, NoAppointmentArt, NoMomentArt, NoWishArt } from './icons'
+import { NoGroupState } from './NoGroupState'
 
 export type ListTab = Exclude<KindFilter, 'all'>
 export const LIST_SHEET_HEIGHT = 148 // 접힌 높이 : 손잡이 + 목록 탭 + 그 위에 떠 있는 하단 탭
@@ -30,6 +31,7 @@ export function MapListSheet({
   tab,
   onTabChange,
   lists,
+  hasNoGroup,
   isError,
   isRetrying,
   onRetry,
@@ -42,6 +44,7 @@ export function MapListSheet({
   onTabChange: (tab: ListTab) => void
   /** 불러오는 중이거나 실패하면 undefined */
   lists?: ReturnType<typeof toLists>
+  hasNoGroup: boolean
   isError: boolean
   isRetrying: boolean
   onRetry: () => void
@@ -56,6 +59,7 @@ export function MapListSheet({
       if (isError) return <ErrorState onRetry={onRetry} retrying={isRetrying} />
       return showSkeleton ? <ListSkeleton tab={tab} /> : null
     }
+    if (hasNoGroup) return <NoGroupState />
     if (!lists.counts[tab]) return <EmptyState {...EMPTY[tab]} />
     if (tab === 'wish') {
       return (

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, type ReactNode } from 'react'
+import { useCallback, useEffect, type CSSProperties, type ReactNode } from 'react'
 import {
   AdvancedMarker,
   AdvancedMarkerAnchorPoint,
@@ -8,8 +8,9 @@ import {
   useApiLoadingStatus,
   useMap,
 } from '@vis.gl/react-google-maps'
+import { cn } from '@/shared/lib/cn'
 import { useOnline } from '@/shared/lib/useOnline'
-import { ErrorState, Skeleton } from '@/shared/ui'
+import { ErrorState, OfflineArt, Skeleton, toast } from '@/shared/ui'
 import { DEFAULT_ZOOM, SEOUL_CITY_HALL, type LatLng, type MapBounds } from '../constants'
 import { centerBelow, fitView } from '../lib/mercator'
 import { useLastViewStore } from '../store'
@@ -43,6 +44,8 @@ export interface MapViewProps {
   focus?: MapFocus
   /** 이 위치들이 한 화면에 다 보이게 맞춰요. 새 배열을 넣을 때마다 옮겨요 (검색 결과) */
   fit?: LatLng[]
+  /** 지도 아래쪽을 덮는 시트의 높이(px). 구글 로고와 저작권 글자를 그 위로 올려요 */
+  coveredBottom?: number
   /** 지도가 움직이다 멈출 때마다. 다시 만들어지지 않는 함수(setState 등)를 넣어 주세요 */
   onViewChange?: (view: MapViewState) => void
   /** 핀이 아닌 빈 곳을 눌렀을 때 */
@@ -54,6 +57,13 @@ const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
 const LIBRARIES = ['marker']
 // 커스텀 핀(AdvancedMarker)에 필요해요. 없으면 구글이 제공하는 개발용 ID를 써요
 const MAP_ID = import.meta.env.VITE_GOOGLE_MAP_ID || 'DEMO_MAP_ID'
+
+/**
+ * 구글 약관에 따라 로고와 저작권 글자가 가려지면 안 돼요. 위치를 바꾸는 옵션이 없어서 CSS로 올려요.
+ * 구글이 지도 안쪽 구조를 바꾸면 다시 가려질 수 있으니, 지도 버전을 올릴 때 확인해 주세요.
+ */
+const LIFT_LOGO =
+  "[&_.gm-style_div:has(>a[href*='/maps?ll='])]:bottom-(--map-covered)! [&_.gm-style_div:has(>.gm-style-cc)]:bottom-(--map-covered)!"
 
 export function MapView({ onViewChange, ...rest }: MapViewProps) {
   const online = useOnline()
@@ -70,11 +80,8 @@ export function MapView({ onViewChange, ...rest }: MapViewProps) {
   if (!online) {
     return (
       <MapMessage>
-        <ErrorState
-          title="인터넷 연결을 확인해 주세요"
-          description=""
-          onRetry={() => window.location.reload()}
-        />
+        {/* 다시 연결되면 지도가 저절로 돌아와요 */}
+        <ErrorState onRetry={() => toast('인터넷 연결을 확인해 주세요')} />
       </MapMessage>
     )
   }
@@ -90,7 +97,14 @@ export function MapView({ onViewChange, ...rest }: MapViewProps) {
   )
 }
 
-function GoogleMap({ focus, fit, onViewChange, onMapClick, children }: MapViewProps) {
+function GoogleMap({
+  focus,
+  fit,
+  coveredBottom = 0,
+  onViewChange,
+  onMapClick,
+  children,
+}: MapViewProps) {
   const status = useApiLoadingStatus()
   const lastView = useLastViewStore.getState().view
   if (status === APILoadingStatus.FAILED || status === APILoadingStatus.AUTH_FAILURE) {
@@ -98,7 +112,10 @@ function GoogleMap({ focus, fit, onViewChange, onMapClick, children }: MapViewPr
   }
 
   return (
-    <div className="relative h-full w-full">
+    <div
+      className={cn('relative h-full w-full', LIFT_LOGO)}
+      style={{ '--map-covered': `${coveredBottom}px` } as CSSProperties}
+    >
       {status !== APILoadingStatus.LOADED && <Skeleton className="absolute inset-0 rounded-none" />}
       <Map
         mapId={MAP_ID}
@@ -177,7 +194,11 @@ function MapFailed() {
   return (
     <MapMessage>
       {/* 구글 지도 스크립트는 한 번 실패하면 다시 불러올 수 없어서 새로고침으로 다시 시도해요 */}
-      <ErrorState title="지도를 불러오지 못했어요" onRetry={() => window.location.reload()} />
+      <ErrorState
+        icon={<OfflineArt className="size-14" />}
+        title="지도를 불러오지 못했어요"
+        onRetry={() => window.location.reload()}
+      />
     </MapMessage>
   )
 }
