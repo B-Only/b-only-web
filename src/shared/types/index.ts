@@ -16,6 +16,7 @@ export interface Group {
   name: string // 1~20자 (모임-01)
   imageUrl: string | null
   memberCount: number
+  lastMessageAt: string // 최근 대화 순 정렬에 써요
 }
 
 /** 장소 카드 종류 (지도-04) */
@@ -30,7 +31,7 @@ export type PlaceCategory = 'FOOD' | 'CAFE' | 'CULTURE' | 'PLAY' | 'ETC'
 
 /**
  * 장소. 백엔드에 제안한 모양이에요 (확정 전).
- * 데이터 출처(소상공인 · 카카오 · 구글)가 백엔드와 확정되면 맞춰 고쳐요.
+ * 데이터 출처(소상공인 상가정보 → 우리 DB)가 백엔드와 확정되면 맞춰 고쳐요.
  */
 export interface Place {
   placeId: number // 우리 DB의 장소 ID
@@ -72,7 +73,7 @@ export interface Appointment {
 export type ChatMessage =
   | ChatMessageBase<'TEXT', { text: string }>
   | ChatMessageBase<'IMAGE', { imageUrls: string[] }>
-  | ChatMessageBase<'PLACE', { place: Place }>
+  | ChatMessageBase<'PLACE', { place: Place; cardType: Uppercase<PlaceCardType> }> // 누르면 useOpenSharedPlace (features/map)
   | ChatMessageBase<'MOMENT', { momentId: string; imageUrl: string }>
   | ChatMessageBase<'SYSTEM', { text: string }>
 

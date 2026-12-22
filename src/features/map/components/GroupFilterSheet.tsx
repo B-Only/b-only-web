@@ -1,0 +1,59 @@
+import { cn } from '@/shared/lib/cn'
+import type { Group } from '@/shared/types'
+import { BottomSheet } from '@/shared/ui'
+import { GroupAvatar } from './GroupAvatar'
+import { NoGroupState } from './NoGroupState'
+
+/** 모임 고르기 (1-5). 고른 모임의 핀과 목록만 보여줘요 */
+export function GroupFilterSheet({
+  open,
+  groups,
+  selectedId,
+  onSelect,
+  onClose,
+}: {
+  open: boolean
+  groups: Group[]
+  selectedId: string | null
+  onSelect: (groupId: string | null) => void
+  onClose: () => void
+}) {
+  const row = (id: string | null, name: string, imageUrl: string | null) => (
+    <li key={id ?? 'all'}>
+      <button
+        type="button"
+        aria-current={selectedId === id || undefined}
+        onClick={() => onSelect(id)}
+        className={cn(
+          'text-body-1 rounded-button flex w-full items-center gap-3 px-2 py-2 text-left active:bg-gray-100',
+          selectedId === id && 'bg-gray-100 font-semibold',
+        )}
+      >
+        {id === null ? (
+          <span
+            aria-hidden
+            className="text-body-3 flex size-10 items-center justify-center rounded-full bg-gray-900 font-semibold text-white"
+          >
+            전체
+          </span>
+        ) : (
+          <GroupAvatar name={name} imageUrl={imageUrl} />
+        )}
+        <span className="truncate">{name}</span>
+      </button>
+    </li>
+  )
+
+  return (
+    <BottomSheet open={open} onClose={onClose} title="볼 지도를 골라 주세요">
+      {groups.length ? (
+        <ul className="-mx-2">
+          {row(null, '전체', null)}
+          {groups.map((g) => row(g.id, g.name, g.imageUrl))}
+        </ul>
+      ) : (
+        <NoGroupState />
+      )}
+    </BottomSheet>
+  )
+}

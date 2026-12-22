@@ -7,7 +7,12 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      {import.meta.env.DEV && <ReactQueryDevtools buttonPosition="top-right" />}
+      {/* 개발 도구 버튼. 휴대폰 폭에서는 화면 버튼을 가려서 숨겨요 */}
+      {import.meta.env.DEV && (
+        <div className="max-sm:hidden">
+          <ReactQueryDevtools buttonPosition="top-right" />
+        </div>
+      )}
     </QueryClientProvider>
   )
 }

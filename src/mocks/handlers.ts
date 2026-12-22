@@ -1,5 +1,8 @@
 import { delay, http } from 'msw'
-import type { Group, User } from '@/shared/types'
+import type { User } from '@/shared/types'
+import { groups } from './data/groups'
+import { mapHandlers } from './map'
+import { notificationHandlers } from './notifications'
 import { apiUrl, ok } from './utils'
 
 /**
@@ -9,11 +12,6 @@ import { apiUrl, ok } from './utils'
  */
 
 const me: User = { id: 'u1', name: '민지', profileImageUrl: null }
-
-const groups: Group[] = [
-  { id: 'g1', name: '204호 모임', imageUrl: null, memberCount: 4 },
-  { id: 'g2', name: '고등학교 친구들', imageUrl: null, memberCount: 6 },
-]
 
 export const handlers = [
   http.get(apiUrl('/me'), async () => {
@@ -25,4 +23,7 @@ export const handlers = [
     await delay(600)
     return ok(groups)
   }),
+
+  ...mapHandlers, // A · 지도
+  ...notificationHandlers, // A · 알림
 ]

@@ -39,6 +39,12 @@
   --color-success: #1fb57a;
   --color-info: #4f6cf6;
 
+  /* 지도 핀 (피그마 MVP 와이어프레임을 보고 맞춘 임시 값) */
+  --color-pin-wish: #f49bf0;
+  --color-pin-appointment: #ffe97a;
+  --color-pin-moment: #8ecbff;
+  --color-pin-today: #86e0ff; /* 오늘 약속 */
+
   /* 지금 공통 컴포넌트가 쓰는 이름 → 위 토큰을 가리켜요 */
   --color-primary: var(--color-blue-normal);
   --color-primary-foreground: #ffffff;
@@ -89,6 +95,7 @@
   /* 그림자 */
   --shadow-card: 0 4px 16px rgb(0 0 0 / 0.12);
   --shadow-float: 0 2px 8px rgb(0 0 0 / 0.16);
+  --shadow-tab: 0 0 8px rgb(0 0 0 / 0.18); /* 하단 탭 */
 }
 
 /* 앱 전체 기본값 */
