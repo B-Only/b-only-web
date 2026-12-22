@@ -63,9 +63,9 @@ function SearchResultMap({ query }: { query: string }) {
         type="button"
         aria-label="검색 끝내기"
         onClick={() => navigate('/map')}
-        className="flex size-11 shrink-0 items-center justify-center text-gray-400"
+        className="flex size-11 shrink-0 items-center justify-center text-gray-300"
       >
-        <ClearIcon className="size-5" />
+        <ClearIcon className="size-4.5" />
       </button>
     </SearchBar>
   )
@@ -79,7 +79,7 @@ function SearchResultMap({ query }: { query: string }) {
             <ErrorState onRetry={() => search.refetch()} retrying={search.isFetching} />
           ) : (
             <EmptyState
-              icon={<NoResultArt className="size-12" />}
+              icon={<NoResultArt className="size-14" />}
               title="검색 결과가 없어요"
               description="다른 이름이나 동네로 검색해 보세요"
             />

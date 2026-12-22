@@ -149,6 +149,7 @@ export default function MapPage() {
         <MapPins
           spots={spots}
           selected={cards.selectedPin}
+          showCategory={filter.place !== null}
           onSelect={(spot) => {
             setSnap('collapsed')
             cards.open({

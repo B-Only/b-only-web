@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '@/shared/lib/cn'
+import { CloseIcon } from './icons'
 import { Overlay } from './Overlay'
 
 export type SheetSnap = 'collapsed' | 'expanded'
@@ -144,9 +145,7 @@ export function BottomSheet({
                 className="-m-1.5 flex size-10 shrink-0 items-center justify-center"
               >
                 <span className="flex size-7 items-center justify-center rounded-full bg-gray-100">
-                  <svg viewBox="0 0 24 24" aria-hidden className="size-4">
-                    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" />
-                  </svg>
+                  <CloseIcon className="size-4 text-gray-700" />
                 </span>
               </button>
             )}

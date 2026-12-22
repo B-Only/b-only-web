@@ -10,7 +10,7 @@ import { KIND_LABEL } from '../lib/messages'
 import type { KindFilter } from '../store'
 import type { AppointmentRecord, MomentRecord, PlaceRecord, RecordGroup } from '../types'
 import { GroupAvatar } from './GroupAvatar'
-import { LikeIcon } from './icons'
+import { LikeIcon, NoAppointmentArt, NoMomentArt, NoWishArt } from './icons'
 
 export type ListTab = Exclude<KindFilter, 'all'>
 export const LIST_SHEET_HEIGHT = 148 // 접힌 높이 : 손잡이 + 목록 탭 + 그 위에 떠 있는 하단 탭
@@ -48,7 +48,7 @@ export function MapListSheet({
       if (isError) return <ErrorState onRetry={onRetry} retrying={isRetrying} />
       return showSkeleton ? <ListSkeleton /> : null
     }
-    if (!lists.counts[tab]) return <EmptyState {...EMPTY[tab]} /> // TODO: 디자이너에게 빈 화면 그림 받기
+    if (!lists.counts[tab]) return <EmptyState {...EMPTY[tab]} />
     if (tab === 'wish') {
       return (
         <ul className="space-y-3">
@@ -121,13 +121,19 @@ export function MapListSheet({
 }
 
 /** 1-2 · 1-3 · 1-4 빈 화면 */
-const EMPTY: Record<ListTab, { title: string; description: string }> = {
-  wish: { title: '아직 담은 위시가 없어요', description: '장소를 검색해서 위시에 담아보세요' },
+const EMPTY: Record<ListTab, { icon: ReactNode; title: string; description: string }> = {
+  wish: {
+    icon: <NoWishArt className="size-14" />,
+    title: '아직 담은 위시가 없어요',
+    description: '장소를 검색해서 위시에 담아보세요',
+  },
   appointment: {
+    icon: <NoAppointmentArt className="size-14" />,
     title: '아직 잡힌 약속이 없어요',
     description: '위시에서 [약속 잡기]로 만들 수 있어요',
   },
   moment: {
+    icon: <NoMomentArt className="size-14" />,
     title: '아직 모먼트가 없어요',
     description: '약속에 다녀오면 함께 찍은 사진으로 모먼트가 만들어져요',
   },
@@ -194,7 +200,7 @@ function WishGroupCard({
                   record.isLikedByMe ? 'text-primary' : 'text-gray-500',
                 )}
               >
-                <LikeIcon className="size-4.5" />
+                <LikeIcon className="size-4" />
                 {record.likeCount}
               </span>
             </button>

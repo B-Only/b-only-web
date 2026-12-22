@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/cn'
-import { ChevronLeftIcon } from './icons'
+import { ChevronLeftIcon } from '@/shared/ui'
 
 /** 검색 화면들의 위쪽 막대 : ‹ + 내용 */
 export const SearchBar = ({
@@ -19,7 +19,7 @@ export const SearchBar = ({
       onClick={onBack}
       className="flex size-11 shrink-0 items-center justify-center"
     >
-      <ChevronLeftIcon className="size-5" />
+      <ChevronLeftIcon className="size-[19px]" />
     </button>
     {children}
   </div>

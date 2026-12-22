@@ -40,7 +40,7 @@ export default function NotificationsPage() {
     if (!items.length) {
       return (
         <EmptyState
-          icon={<NoNotificationArt className="size-10" />}
+          icon={<NoNotificationArt className="size-14" />}
           title="아직 알림이 없어요"
           description="모임 소식이 생기면 여기에서 알려드릴게요"
         />

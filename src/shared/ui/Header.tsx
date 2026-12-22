@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { ChevronLeftIcon } from './icons'
 
 export interface HeaderProps {
   title?: ReactNode
@@ -21,9 +22,9 @@ export function Header({ title, back, onBack, right }: HeaderProps) {
             type="button"
             aria-label="뒤로 가기"
             onClick={onBack ?? (() => navigate(-1))}
-            className="flex size-10 items-center justify-center rounded-full text-xl active:bg-gray-100"
+            className="flex size-10 items-center justify-center rounded-full active:bg-gray-100"
           >
-            ‹
+            <ChevronLeftIcon className="size-6" />
           </button>
         )}
       </div>

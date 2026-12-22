@@ -8,10 +8,10 @@ import {
   formatShortAddress,
   withNim,
 } from '@/shared/lib/text'
-import { Button } from '@/shared/ui'
+import { Button, CloseIcon } from '@/shared/ui'
 import { KIND_LABEL } from '../lib/messages'
 import type { AppointmentRecord, MomentRecord, PlaceCard, WishRecord } from '../types'
-import { CategoryIcon, ChevronRightIcon, CloseIcon, LikeIcon, ShareIcon, WishIcon } from './icons'
+import { CategoryIcon, ChevronRightIcon, LikeIcon, ShareIcon, WishIcon } from './icons'
 
 /** 카드에서 할 수 있는 일. 화면 이동과 시트는 MapPage 가 맡아요 */
 export interface PlaceCardActions {
@@ -55,7 +55,7 @@ export function PlaceCardView({
           <WishIcon filled={isSaved} className="size-4" />
         </RoundButton>
         <RoundButton label="닫기" onClick={actions.onClose}>
-          <CloseIcon className="size-4" />
+          <CloseIcon className="size-4 text-gray-700" />
         </RoundButton>
       </div>
 
@@ -218,7 +218,7 @@ function CardButtons({ card, actions }: { card: PlaceCard; actions: PlaceCardAct
         onClick={share}
         className="border-line flex size-11 shrink-0 items-center justify-center rounded-full border"
       >
-        <ShareIcon className="size-5" />
+        <ShareIcon className="size-4" />
       </button>
       {card.type === 'wish' &&
         // 폐업한 곳은 새 약속을 잡을 수 없어요 (P-지도-08)
@@ -263,7 +263,7 @@ function LikeButton({
           wish.isLikedByMe ? 'border-primary text-primary' : 'border-line text-gray-700',
         )}
       >
-        <LikeIcon className={small ? 'size-4' : 'size-5'} />
+        <LikeIcon className="size-4" />
       </span>
     </button>
   )
