@@ -5,17 +5,20 @@ import type { PlaceCategory } from '@/shared/types'
 export type KindFilter = 'all' | 'wish' | 'appointment' | 'moment'
 export type PlaceFilter = Extract<PlaceCategory, 'FOOD' | 'CAFE' | 'CULTURE'> | null // 음식점 · 카페 · 문화시설
 
-interface MapFilterState {
+export interface MapFilter {
   kind: KindFilter
   place: PlaceFilter
   groupId: string | null // null = 전체 모임
+}
+
+interface MapFilterState extends MapFilter {
   setKind: (kind: KindFilter) => void
   setPlace: (place: PlaceFilter) => void
   setGroupId: (groupId: string | null) => void
   reset: () => void
 }
 
-const initial = { kind: 'all' as KindFilter, place: null as PlaceFilter, groupId: null }
+const initial: MapFilter = { kind: 'all', place: null, groupId: null }
 
 export const useMapFilterStore = create<MapFilterState>((set) => ({
   ...initial,

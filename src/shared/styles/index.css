@@ -39,6 +39,11 @@
   --color-success: #1fb57a;
   --color-info: #4f6cf6;
 
+  /* 지도 핀 (피그마 MVP 와이어프레임을 보고 맞춘 임시 값) */
+  --color-pin-wish: #f49bf0;
+  --color-pin-appointment: #ffe97a;
+  --color-pin-moment: #8ecbff;
+
   /* 지금 공통 컴포넌트가 쓰는 이름 → 위 토큰을 가리켜요 */
   --color-primary: var(--color-blue-normal);
   --color-primary-foreground: #ffffff;
