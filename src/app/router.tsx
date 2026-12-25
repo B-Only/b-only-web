@@ -5,6 +5,10 @@ import { PlainLayout, RequireAuth, TabLayout } from './layouts'
 
 // oxlint-disable-next-line react/only-export-components -- 라우터 파일은 컴포넌트를 내보내지 않아요
 const DevUiPage = lazy(() => import('@/pages/DevUiPage'))
+// oxlint-disable-next-line react/only-export-components
+const ChatsPage = lazy(() => import('@/pages/ChatsPage'))
+// oxlint-disable-next-line react/only-export-components
+const ChatRoomPage = lazy(() => import('@/pages/ChatRoomPage'))
 
 /**
  * 라우트 주소 (컨벤션 문서 12번)
@@ -40,7 +44,14 @@ export const router = createBrowserRouter([
             path: '/map',
             element: <Placeholder title="지도" owner="A" features="지도-01 ~ 08 · 위시-01" />,
           },
-          { path: '/chats', element: <Placeholder title="채팅" owner="B" features="채팅-01" /> },
+          {
+            path: '/chats',
+            element: (
+              <Suspense>
+                <ChatsPage />
+              </Suspense>
+            ),
+          },
           {
             path: '/moments',
             element: <Placeholder title="모먼트" owner="C" features="모먼트-01 ~ 05" />,
@@ -62,7 +73,9 @@ export const router = createBrowserRouter([
           {
             path: '/chats/:groupId',
             element: (
-              <Placeholder title="채팅방" owner="B" features="채팅-02 ~ 05 · 약속-01 ~ 06" back />
+              <Suspense>
+                <ChatRoomPage />
+              </Suspense>
             ),
           },
           {
