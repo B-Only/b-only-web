@@ -1,5 +1,6 @@
 import { delay, http } from 'msw'
 import type { Group, User } from '@/shared/types'
+import { chatHandlers } from './chat'
 import { apiUrl, ok } from './utils'
 
 /**
@@ -25,4 +26,6 @@ export const handlers = [
     await delay(600)
     return ok(groups)
   }),
+
+  ...chatHandlers, // B · 채팅
 ]
