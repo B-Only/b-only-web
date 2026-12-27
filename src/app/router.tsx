@@ -7,6 +7,10 @@ import { PlainLayout, RequireAuth, TabLayout } from './layouts'
 const DevUiPage = lazy(() => import('@/pages/DevUiPage'))
 // oxlint-disable-next-line react/only-export-components
 const MapPage = lazy(() => import('@/pages/MapPage')) // 구글 지도 코드는 지도 화면을 열 때 불러와요
+// oxlint-disable-next-line react/only-export-components
+const MapSearchPage = lazy(() => import('@/pages/MapSearchPage'))
+// oxlint-disable-next-line react/only-export-components
+const MapSearchResultPage = lazy(() => import('@/pages/MapSearchResultPage'))
 
 /**
  * 라우트 주소 (컨벤션 문서 12번)
@@ -59,7 +63,19 @@ export const router = createBrowserRouter([
         children: [
           {
             path: '/map/search',
-            element: <Placeholder title="장소 검색" owner="A" features="지도-06" back />,
+            element: (
+              <Suspense>
+                <MapSearchPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: '/map/search/result', // ?q=검색어
+            element: (
+              <Suspense>
+                <MapSearchResultPage />
+              </Suspense>
+            ),
           },
           {
             path: '/notifications',

@@ -25,3 +25,36 @@ export const centerBelow = (pos: LatLng, zoom: number, px: number): LatLng => {
   const { x, y } = toPixel(pos, zoom)
   return toLatLng({ x, y: y + px }, zoom)
 }
+
+const FIT_PADDING = { top: 110, bottom: 90, side: 48 } // 검색창과 버튼에 핀이 가리지 않게
+const MAX_FIT_ZOOM = 17
+
+/** 모든 위치가 한 화면에 보이는 지도 중심과 확대 정도 */
+export function fitView(points: LatLng[], size: { width: number; height: number }) {
+  let zoom = MAX_FIT_ZOOM + 1
+  let box
+  do {
+    zoom -= 1
+    const pixels = points.map((p) => toPixel(p, zoom))
+    const xs = pixels.map((p) => p.x)
+    const ys = pixels.map((p) => p.y)
+    box = {
+      left: Math.min(...xs),
+      right: Math.max(...xs),
+      top: Math.min(...ys),
+      bottom: Math.max(...ys),
+    }
+  } while (
+    zoom > 3 &&
+    (box.right - box.left > size.width - FIT_PADDING.side * 2 ||
+      box.bottom - box.top > size.height - FIT_PADDING.top - FIT_PADDING.bottom)
+  )
+  const center = toLatLng(
+    {
+      x: (box.left + box.right) / 2,
+      y: (box.top + box.bottom - FIT_PADDING.top + FIT_PADDING.bottom) / 2,
+    },
+    zoom,
+  )
+  return { center, zoom }
+}

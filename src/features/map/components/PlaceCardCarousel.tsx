@@ -51,7 +51,7 @@ export function PlaceCardCarousel({
     <ul
       ref={ref}
       onScroll={many ? onScroll : undefined}
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex snap-x snap-mandatory [scrollbar-width:none] items-end gap-2 overflow-x-auto px-3 pt-4 pb-3"
+      className="pointer-events-none relative flex snap-x snap-mandatory [scrollbar-width:none] items-end gap-2 overflow-x-auto px-3 pt-4 pb-3"
     >
       {cards.map((card, i) => (
         <li

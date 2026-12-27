@@ -4,6 +4,9 @@ export interface LatLng {
   lng: number
 }
 
+/** 장소 하나를 골라 열 때의 확대 정도 */
+export const PLACE_ZOOM = 16
+
 /** 지금 보이는 지도 범위 (남서쪽 · 북동쪽 모서리) */
 export interface MapBounds {
   swLat: number

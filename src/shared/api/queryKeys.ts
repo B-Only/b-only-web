@@ -12,6 +12,7 @@ export const queryKeys = {
   savedPlaces: () => ['savedPlaces'] as const, // 내 모든 모임이 저장한 장소. 모임 필터는 화면에서 걸러요
   nearbyPlaces: (bounds: object) => ['nearbyPlaces', bounds] as const, // 화면 안 일반 장소
   place: (placeId: number) => ['place', placeId] as const,
+  searchPlaces: (query: string) => ['searchPlaces', query] as const,
   placeGroups: (placeId: number) => ['placeGroups', placeId] as const, // 위시에 담을 모임 고르기
   notifications: () => ['notifications'] as const,
 

@@ -434,6 +434,7 @@ fix: 토스트 문구 마침표 제거
 | `/i/:code` | 초대 링크 | C |
 | `/map` | 지도 홈 | A |
 | `/map/search` | 장소 검색 | A |
+| `/map/search/result?q=검색어` | 검색 결과 지도 | A |
 | `/notifications` | 알림 목록 | A |
 | `/chats` | 채팅 목록 | B |
 | `/chats/:groupId` | 채팅방 | B |

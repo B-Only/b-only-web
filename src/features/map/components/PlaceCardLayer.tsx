@@ -1,0 +1,51 @@
+import type { ReactNode } from 'react'
+import { BottomSheet } from '@/shared/ui'
+import type { PlaceCardsState } from '../hooks/usePlaceCards'
+import { PlaceCardCarousel } from './PlaceCardCarousel'
+import { RecordLinks } from './PlaceCardView'
+import { WishSheet } from './WishSheet'
+
+/** 열린 장소 카드와, 카드에서 여는 시트들. 지도 홈과 검색 지도가 같이 써요 */
+export function PlaceCardLayer({
+  state,
+  above,
+}: {
+  state: PlaceCardsState
+  /** 카드 바로 위 오른쪽에 둘 것 (검색 지도의 내 위치 버튼) */
+  above?: ReactNode
+}) {
+  const { selection, cards, index, setIndex, actions, wishedPlaceIds, wishSheet, allRows } = state
+  const rowsCard = allRows.card
+  const wishCard = wishSheet.card
+
+  return (
+    <>
+      {cards.length > 0 && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
+          {above && <div className="pointer-events-auto ml-auto w-fit pr-4">{above}</div>}
+          <PlaceCardCarousel
+            key={selection?.entries.map((e) => e.place.placeId).join()}
+            cards={cards}
+            savedPlaceIds={wishedPlaceIds}
+            index={index}
+            onIndexChange={setIndex}
+            actions={actions}
+          />
+        </div>
+      )}
+      {wishCard && (
+        <WishSheet
+          place={wishCard.place}
+          saving={wishSheet.saving}
+          onSave={(groupIds, removed) => wishSheet.save(wishCard, groupIds, removed)}
+          onClose={wishSheet.close}
+        />
+      )}
+      <BottomSheet open={rowsCard !== null} onClose={allRows.close} title={rowsCard?.place.name}>
+        {(rowsCard?.type === 'appointment' || rowsCard?.type === 'moment') && (
+          <RecordLinks rows={rowsCard.rows} onOpen={actions.onOpenRecord} />
+        )}
+      </BottomSheet>
+    </>
+  )
+}

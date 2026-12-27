@@ -165,6 +165,9 @@ const othersAtStart: Place[] = [
   place(24, '성수 연방', 'CULTURE', 37.5658, 126.9789, '성수이로14길 14'),
   place(25, '자그마치', 'CAFE', 37.5669, 126.9777, '성수이로 88'),
   place(26, '을지로 노가리', 'FOOD', 37.5659, 126.9776, '연무장길 9'),
+  place(27, '성수 감자탕', 'FOOD', 37.5676, 126.9791, '아차산로 99'),
+  place(28, '성수 팝업 레이어57', 'PLAY', 37.5651, 126.9768, '연무장길 57'), // 놀거리는 검색으로만 나와요
+  place(29, '문 닫은 카페', 'CAFE', 37.5653, 126.9783, '연무장길 3', true), // 저장 안 한 폐업 장소는 안 나와요
 ]
 
 /** 모든 장소. 위시에 담거나 빼면 records 가 바뀌고, 새로고침하면 처음으로 돌아가요 */
@@ -226,6 +229,7 @@ export const mapHandlers = [
       entries
         .filter((e) => !isSaved(e) && !e.place.isClosed)
         .map((e) => e.place)
+        .filter((p) => ['FOOD', 'CAFE', 'CULTURE'].includes(p.category))
         .filter(
           (p) =>
             p.lat >= num('swLat') &&
@@ -234,6 +238,27 @@ export const mapHandlers = [
             p.lng <= num('neLng'),
         ),
     )
+  }),
+
+  // ④ 장소 검색. 띄어 쓴 단어가 이름 · 업종 · 주소에 모두 있으면 나와요. 가까운 순
+  http.get(apiUrl('/places/search'), async ({ request }) => {
+    await delay(500)
+    const query = new URL(request.url).searchParams
+    const words = (query.get('query') ?? '').split(/\s+/).filter(Boolean)
+    const distance = ({ lat, lng }: Place) =>
+      Math.hypot(lat - Number(query.get('lat')), lng - Number(query.get('lng')))
+    const found = entries
+      .filter((e) => isSaved(e) || !e.place.isClosed)
+      .filter(({ place: p }) => {
+        const text = [p.name, p.categoryName, p.dong, p.address].join(' ')
+        return words.length > 0 && words.every((word) => text.includes(word))
+      })
+      .sort((a, b) => distance(a.place) - distance(b.place))
+    return ok({
+      totalCount: found.length,
+      saved: found.filter(isSaved),
+      others: found.filter((e) => !isSaved(e)).map((e) => e.place),
+    })
   }),
 
   // ③ 장소 상세 (카드를 열 때마다 새로 불러와요)

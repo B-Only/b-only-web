@@ -233,6 +233,7 @@ function CardButtons({ card, actions }: { card: PlaceCard; actions: PlaceCardAct
             <WishIcon className="size-4" /> 위시에 저장
           </>,
           () => actions.onWish(card),
+          card.place.isClosed, // 폐업한 곳은 새로 담을 수 없어요
         )}
     </div>
   )
