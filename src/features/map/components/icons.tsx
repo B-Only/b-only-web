@@ -70,6 +70,16 @@ export const ClearIcon = (p: IconProps) => (
     />
   </Solid>
 )
+/** 알림 없음 그림 */
+export const NoNotificationArt = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" aria-hidden {...p}>
+    <circle cx="12" cy="20" r="2" fill="var(--color-gray-600)" />
+    <path
+      d="M12 2a7 7 0 0 1 7 7c0 5 2 7 2 9H3c0-2 2-4 2-9a7 7 0 0 1 7-7Z"
+      fill="var(--color-gray-300)"
+    />
+  </svg>
+)
 /** 검색 결과 없음 그림 */
 export const NoResultArt = (p: IconProps) => (
   <svg viewBox="0 0 48 48" aria-hidden {...p}>

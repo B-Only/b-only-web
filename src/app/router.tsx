@@ -11,6 +11,8 @@ const MapPage = lazy(() => import('@/pages/MapPage')) // 구글 지도 코드는
 const MapSearchPage = lazy(() => import('@/pages/MapSearchPage'))
 // oxlint-disable-next-line react/only-export-components
 const MapSearchResultPage = lazy(() => import('@/pages/MapSearchResultPage'))
+// oxlint-disable-next-line react/only-export-components
+const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'))
 
 /**
  * 라우트 주소 (컨벤션 문서 12번)
@@ -79,7 +81,11 @@ export const router = createBrowserRouter([
           },
           {
             path: '/notifications',
-            element: <Placeholder title="알림" owner="A" features="지도-07" back />,
+            element: (
+              <Suspense>
+                <NotificationsPage />
+              </Suspense>
+            ),
           },
           {
             path: '/chats/:groupId',

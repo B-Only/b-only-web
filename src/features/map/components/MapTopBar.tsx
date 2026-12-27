@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { cn } from '@/shared/lib/cn'
 import type { Group } from '@/shared/types'
+import { useHasUnread } from '../api/notifications'
 import { KIND_LABEL, PLACE_LABEL } from '../lib/messages'
 import type { KindFilter, MapFilter, PlaceFilter } from '../store'
 import { GroupAvatar } from './GroupAvatar'
@@ -29,6 +30,7 @@ export function MapTopBar({
   onOpenGroups: () => void
 }) {
   const navigate = useNavigate()
+  const hasUnread = useHasUnread()
   const [kindsOpen, setKindsOpen] = useState(false)
 
   return (
@@ -59,14 +61,16 @@ export function MapTopBar({
             )}
           </button>
         </div>
-        {/* TODO(지도-07): 안 읽은 알림이 있으면 빨간 점 */}
         <button
           type="button"
-          aria-label="알림"
+          aria-label={hasUnread ? '알림, 안 읽은 알림 있음' : '알림'}
           onClick={() => navigate('/notifications')}
-          className="bg-bg shadow-float flex size-11 shrink-0 items-center justify-center rounded-full"
+          className="bg-bg shadow-float relative flex size-11 shrink-0 items-center justify-center rounded-full"
         >
           <BellIcon className="size-6" />
+          {hasUnread && (
+            <span className="bg-danger border-bg absolute top-2.5 right-2.5 size-2.5 rounded-full border-2" />
+          )}
         </button>
       </div>
 
