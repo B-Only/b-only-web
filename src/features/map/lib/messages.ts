@@ -1,7 +1,7 @@
 import type { MapFilter } from '../store'
 
-export const KIND_LABEL = { wish: '위시', appointment: '약속', moment: '모먼트' } as const
-export const PLACE_LABEL = { FOOD: '음식점', CAFE: '카페', CULTURE: '문화시설' } as const
+export const KIND_LABEL = { wish: '위시', plan: '약속', moment: '모먼트' } as const
+export const PLACE_LABEL = { RESTAURANT: '음식점', CAFE: '카페', CULTURE: '문화시설' } as const
 
 /** 받침이 있으면 '이', 없으면 '가' */
 const subjectParticle = (word: string) => {

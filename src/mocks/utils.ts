@@ -8,6 +8,6 @@ export const apiUrl = (path: string) => `${API_BASE_URL}${path}`
 export const ok = <T>(result: T) =>
   HttpResponse.json({ isSuccess: true, code: 'COMMON200', message: '성공', result })
 
-/** 실패 응답 만들기. fail('APPOINTMENT4001', '이미 약속이 있어요', 409) */
+/** 실패 응답 만들기. fail('PLAN4001', '이미 약속이 있어요', 409) */
 export const fail = (code: string, message: string, status = 400) =>
   HttpResponse.json({ isSuccess: false, code, message, result: null }, { status })

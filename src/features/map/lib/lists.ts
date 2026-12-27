@@ -1,13 +1,13 @@
 import type { Place } from '@/shared/types'
 import type {
-  AppointmentRecord,
+  PlanRecord,
   MomentRecord,
   PlaceEntry,
   PlaceRecord,
   RecordGroup,
   WishRecord,
 } from '../types'
-import { compareAppointment, compareMoment } from './cards'
+import { comparePlan, compareMoment } from './cards'
 
 export interface ListItem<T extends PlaceRecord> {
   place: Place
@@ -25,26 +25,26 @@ export interface WishGroup {
  * - 약속 : 조율 중(최근 제안 순) → 확정(가까운 날짜순)
  * - 모먼트 : 최신순
  */
-export function toLists(entries: PlaceEntry[], groupId: string | null) {
+export function toLists(entries: PlaceEntry[], groupId: number | null) {
   const wishes: ListItem<WishRecord>[] = []
-  const appointments: ListItem<AppointmentRecord>[] = []
+  const plans: ListItem<PlanRecord>[] = []
   const moments: ListItem<MomentRecord>[] = []
 
   for (const { place, records } of entries) {
     for (const record of records) {
       if (groupId && record.group.groupId !== groupId) continue
       if (record.type === 'WISH') wishes.push({ place, record })
-      else if (record.type === 'APPOINTMENT') appointments.push({ place, record })
+      else if (record.type === 'PLAN') plans.push({ place, record })
       else moments.push({ place, record })
     }
   }
 
   wishes.sort((a, b) => new Date(b.record.savedAt).getTime() - new Date(a.record.savedAt).getTime())
-  appointments.sort((a, b) => compareAppointment(a.record, b.record))
+  plans.sort((a, b) => comparePlan(a.record, b.record))
   moments.sort((a, b) => compareMoment(a.record, b.record))
 
   // 최근 담은 순으로 훑으면 모임도 저절로 최근 담은 순이 돼요
-  const wishGroups = new Map<string, WishGroup>()
+  const wishGroups = new Map<number, WishGroup>()
   for (const item of wishes) {
     const { group } = item.record
     const found = wishGroups.get(group.groupId)
@@ -54,11 +54,11 @@ export function toLists(entries: PlaceEntry[], groupId: string | null) {
 
   return {
     wishGroups: [...wishGroups.values()],
-    appointments,
+    plans,
     moments,
     counts: {
       wish: wishes.length,
-      appointment: appointments.length,
+      plan: plans.length,
       moment: moments.length,
     },
   }

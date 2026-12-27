@@ -8,20 +8,14 @@ import { BottomSheet, EmptyState, ErrorState, Skeleton, type SheetSnap } from '@
 import type { toLists, WishGroup } from '../lib/lists'
 import { KIND_LABEL } from '../lib/messages'
 import type { KindFilter } from '../store'
-import type {
-  AppointmentRecord,
-  MomentRecord,
-  PlaceRecord,
-  RecordGroup,
-  WishRecord,
-} from '../types'
+import type { PlanRecord, MomentRecord, PlaceRecord, RecordGroup, WishRecord } from '../types'
 import { GroupAvatar } from './GroupAvatar'
-import { LikeIcon, NoAppointmentArt, NoMomentArt, NoWishArt } from './icons'
+import { LikeIcon, NoPlanArt, NoMomentArt, NoWishArt } from './icons'
 import { NoGroupState } from './NoGroupState'
 
 export type ListTab = Exclude<KindFilter, 'all'>
 export const LIST_SHEET_HEIGHT = 156 // 접힌 높이 : 손잡이 + 목록 탭 + 그 위에 떠 있는 하단 탭
-const TABS: ListTab[] = ['wish', 'appointment', 'moment']
+const TABS: ListTab[] = ['wish', 'plan', 'moment']
 const WISH_PREVIEW = 3 // 모임마다 3개까지 보여주고 [더보기] (P-목록-01)
 
 /** 지도 아래 목록 시트 (지도-01 · 05). 모임 필터만 적용돼요 */
@@ -77,12 +71,12 @@ export function MapListSheet({
     }
     return (
       <ul className="divide-line divide-y">
-        {(tab === 'appointment' ? lists.appointments : lists.moments).map(({ place, record }) => (
+        {(tab === 'plan' ? lists.plans : lists.moments).map(({ place, record }) => (
           <RecordRow
-            key={record.type === 'APPOINTMENT' ? record.appointmentId : record.momentId}
+            key={record.type === 'PLAN' ? record.planId : record.momentId}
             place={place}
             group={record.group}
-            detail={record.type === 'APPOINTMENT' ? appointmentText(record) : momentText(record)}
+            detail={record.type === 'PLAN' ? planText(record) : momentText(record)}
             onClick={() => onSelect(place, record)}
           />
         ))}
@@ -143,8 +137,8 @@ const EMPTY: Record<ListTab, { icon: ReactNode; title: string; description: stri
     title: '아직 담은 위시가 없어요',
     description: '장소를 검색해서 위시에 담아보세요',
   },
-  appointment: {
-    icon: <NoAppointmentArt className="size-24" />,
+  plan: {
+    icon: <NoPlanArt className="size-24" />,
     title: '아직 잡힌 약속이 없어요',
     description: '위시에서 [약속 잡기]로 만들 수 있어요',
   },
@@ -155,7 +149,7 @@ const EMPTY: Record<ListTab, { icon: ReactNode; title: string; description: stri
   },
 }
 
-const appointmentText = (record: AppointmentRecord) =>
+const planText = (record: PlanRecord) =>
   record.status === 'CONFIRMED' && record.date
     ? formatConfirmedDay(record.date)
     : `날짜 정하는 중 · ${formatResponded(record.respondedCount, record.memberCount)}`

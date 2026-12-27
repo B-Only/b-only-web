@@ -128,7 +128,10 @@ function RecentList({ onSelect }: { onSelect: (item: RecentSearch) => void }) {
                 className="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 text-left"
               >
                 <RowIcon>
-                  <SearchRowIcon kind={item.type === 'word' ? 'word' : 'none'} className="size-4" />
+                  <SearchRowIcon
+                    kind={item.type === 'word' ? 'word' : 'basic'}
+                    className="size-4"
+                  />
                 </RowIcon>
                 <span className="text-body-2 truncate font-medium">{name}</span>
               </button>
@@ -187,10 +190,12 @@ function ResultList({ query, onSelect }: { query: string; onSelect: (entry: Plac
 function resultDetail(entry: PlaceEntry) {
   const { place } = entry
   const [card] = cardsOf(entry)
-  if (card.type === 'none') return `${place.categoryName} · ${formatShortAddress(place.address)}`
+  if (card.type === 'basic') return `${place.categoryName} · ${formatShortAddress(place.address)}`
   const names = new Set(card.rows.map((row) => row.group.name))
   const who = names.size > 1 ? `${names.size}개 모임` : card.rows[0].group.name
-  return [who, KIND_LABEL[card.type], place.isClosed && '폐업'].filter(Boolean).join(' · ')
+  return [who, KIND_LABEL[card.type], place.status === 'CLOSED' && '폐업']
+    .filter(Boolean)
+    .join(' · ')
 }
 
 const RowIcon = ({ children }: { children: ReactNode }) => (

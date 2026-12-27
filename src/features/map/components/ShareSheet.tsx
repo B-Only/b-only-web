@@ -17,8 +17,8 @@ export function ShareSheet({
   onClose: () => void
 }) {
   const { data: groups, isError, isFetching, refetch } = useChatGroups()
-  const [chosenId, setChosenId] = useState<string | null>(null)
-  const chosen = groups?.find((g) => g.id === chosenId) // 그 사이 없어진 모임이면 선택이 풀려요
+  const [chosenId, setChosenId] = useState<number | null>(null)
+  const chosen = groups?.find((g) => g.groupId === chosenId) // 그 사이 없어진 모임이면 선택이 풀려요
 
   return (
     <BottomSheet
@@ -41,13 +41,13 @@ export function ShareSheet({
       {groups ? (
         <ul role="radiogroup" aria-label="채팅방" className="divide-line divide-y">
           {groups.map((g) => (
-            <li key={g.id} role="presentation">
+            <li key={g.groupId} role="presentation">
               <button
                 type="button"
                 role="radio"
-                aria-checked={g.id === chosenId}
+                aria-checked={g.groupId === chosenId}
                 disabled={sending}
-                onClick={() => setChosenId(g.id)}
+                onClick={() => setChosenId(g.groupId)}
                 className="flex h-15 w-full items-center gap-3 text-left"
               >
                 <GroupAvatar name={g.name} imageUrl={g.imageUrl} />
@@ -59,7 +59,7 @@ export function ShareSheet({
                   aria-hidden
                   className={cn(
                     'size-5 shrink-0 rounded-full border-gray-500',
-                    g.id === chosenId ? 'border-6' : 'border-[1.5px]',
+                    g.groupId === chosenId ? 'border-6' : 'border-[1.5px]',
                   )}
                 />
               </button>

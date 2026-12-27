@@ -59,9 +59,9 @@ export const MapPins = memo(function MapPins({
 
 const PIN_COLOR: Record<PlaceCardType, string> = {
   wish: 'bg-pin-wish text-gray-900',
-  appointment: 'bg-pin-appointment text-gray-900',
+  plan: 'bg-pin-plan text-gray-900',
   moment: 'bg-pin-moment text-gray-900',
-  none: 'bg-[#e3e2e8] text-[#3c3c3e]',
+  basic: 'bg-[#e3e2e8] text-[#3c3c3e]',
 }
 const VARIANT_COLOR: Record<NonNullable<Pin['variant']>, string> = {
   today: 'bg-pin-today text-gray-900',
@@ -81,13 +81,14 @@ function PinShape({
   showCategory?: boolean
   className?: string
 }) {
-  const color = place.isClosed
-    ? 'bg-line text-gray-500' // 폐업 (P-지도-08)
-    : selected && kind === 'none'
-      ? 'bg-[#3c3c3e] text-white'
-      : variant
-        ? VARIANT_COLOR[variant]
-        : PIN_COLOR[kind]
+  const color =
+    place.status === 'CLOSED'
+      ? 'bg-line text-gray-500' // 폐업 (P-지도-08)
+      : selected && kind === 'basic'
+        ? 'bg-[#3c3c3e] text-white'
+        : variant
+          ? VARIANT_COLOR[variant]
+          : PIN_COLOR[kind]
   // 핀 지름의 60%. 테두리보다 안쪽 칸이 좁아서 줄어들지 않게 해요
   const iconSize = selected ? 'size-[19.2px] shrink-0' : 'size-3 shrink-0'
   return (
@@ -112,7 +113,7 @@ function PinShape({
         <span
           className={cn(
             'absolute rounded-full',
-            place.isClosed ? 'bg-gray-500' : 'bg-gray-800',
+            place.status === 'CLOSED' ? 'bg-gray-500' : 'bg-gray-800',
             selected ? '-top-1 -right-1 size-2.5' : '-top-0.5 -right-0.5 size-1.5',
           )}
         />

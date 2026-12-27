@@ -13,14 +13,14 @@ const DAY = 24 * HOUR
 let nextId = 1
 
 const notification = (
-  groupId: string,
+  groupId: number,
   minutesAgo: number,
   title: string,
   detail: string,
   target: NotificationTarget | null,
   isRead = true,
 ): AppNotification => {
-  const { name, imageUrl } = groups.find((g) => g.id === groupId)!
+  const { name, imageUrl } = groups.find((g) => g.groupId === groupId)!
   return {
     notificationId: nextId++,
     group: { groupId, name, imageUrl },
@@ -31,51 +31,39 @@ const notification = (
     target,
   }
 }
-const chat = (groupId: string): NotificationTarget => ({ kind: 'CHAT', groupId })
-const moment = (momentId: string): NotificationTarget => ({ kind: 'MOMENT', momentId })
+const chat = (groupId: number): NotificationTarget => ({ kind: 'CHAT', groupId })
+const moment = (momentId: number): NotificationTarget => ({ kind: 'MOMENT', momentId })
 
 let notifications: AppNotification[] = [
-  notification('g4', 5 * MINUTE, '오늘 약속이 있어요 🎉', '리틀포레스트 성수', chat('g4'), false),
+  notification(4, 5 * MINUTE, '오늘 약속이 있어요 🎉', '리틀포레스트 성수', chat(4), false),
   notification(
-    'g3',
+    3,
     10 * MINUTE,
     '민지님이 콕 찔렀어요 👉',
     '소소한 파스타 성수 · 되는 날을 골라 주세요',
-    { kind: 'CHAT', groupId: 'g3', pickDates: true },
+    { kind: 'CHAT', groupId: 3, pickDates: true },
     false,
   ),
   notification(
-    'g6',
+    6,
     1 * HOUR,
     '베스트 컷을 골라 주세요',
     '성수 스튜디오 · 오늘 밤 11:59 공개',
-    chat('g6'),
+    chat(6),
   ),
+  notification(6, 1 * DAY, '하린님이 댓글을 남겼어요', '“이날 사진 다 잘 나왔다 ㅋㅋ”', moment(1)),
   notification(
-    'g6',
-    1 * DAY,
-    '하린님이 댓글을 남겼어요',
-    '“이날 사진 다 잘 나왔다 ㅋㅋ”',
-    moment('m1'),
-  ),
-  notification(
-    'g1',
+    1,
     3 * DAY,
     '약속이 취소됐어요',
     `리틀포레스트 성수 · ${formatDay(dayjs().add(4, 'day'))}`,
     null,
     false,
   ),
-  notification(
-    'g2',
-    5 * DAY,
-    formatLikeNotification('민지', 2),
-    '필름로그 성수 팝업',
-    moment('m2'),
-  ),
+  notification(2, 5 * DAY, formatLikeNotification('민지', 2), '필름로그 성수 팝업', moment(2)),
   // 이어서 불러오기를 확인할 수 있게 20개를 넘겨요
   ...Array.from({ length: 20 }, (_, i) =>
-    notification('g2', (8 + i) * DAY, '모먼트가 공개됐어요', '하이디라오 홍대점', moment('m3')),
+    notification(2, (8 + i) * DAY, '모먼트가 공개됐어요', '하이디라오 홍대점', moment(3)),
   ),
 ]
 

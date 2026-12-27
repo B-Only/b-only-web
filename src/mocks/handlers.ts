@@ -11,7 +11,7 @@ import { apiUrl, ok } from './utils'
  * 실제 API 가 나오면 .env.local 에서 VITE_USE_MOCK=false 로 끄면 돼요.
  */
 
-const me: User = { id: 'u1', name: '민지', profileImageUrl: null }
+const me: User = { userId: 1, name: '민지', profileImageUrl: null }
 
 export const handlers = [
   http.get(apiUrl('/me'), async () => {

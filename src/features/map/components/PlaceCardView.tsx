@@ -10,7 +10,7 @@ import {
 } from '@/shared/lib/text'
 import { Button, CloseIcon } from '@/shared/ui'
 import { KIND_LABEL } from '../lib/messages'
-import type { AppointmentRecord, MomentRecord, PlaceCard, WishRecord } from '../types'
+import type { PlanRecord, MomentRecord, PlaceCard, WishRecord } from '../types'
 import { CategoryIcon, ChevronRightIcon, LikeIcon, ShareIcon, WishIcon } from './icons'
 
 /** 카드에서 할 수 있는 일. 화면 이동과 시트는 MapPage 가 맡아요 */
@@ -19,8 +19,8 @@ export interface PlaceCardActions {
   onWish: (card: PlaceCard) => void
   onShare: (card: PlaceCard) => void
   onLike: (wish: WishRecord) => void
-  onMakeAppointment: (card: PlaceCard) => void
-  onOpenRecord: (record: AppointmentRecord | MomentRecord) => void
+  onMakePlan: (card: PlaceCard) => void
+  onOpenRecord: (record: PlanRecord | MomentRecord) => void
   /** 줄이 3개 이상일 때 전체 목록 시트 */
   onShowAll: () => void
 }
@@ -50,7 +50,7 @@ export function PlaceCardView({
     <article
       aria-label={place.name}
       style={{
-        background: `linear-gradient(#fff, #fff) padding-box, var(--card-${place.isClosed ? 'closed' : type}) border-box`,
+        background: `linear-gradient(#fff, #fff) padding-box, var(--card-${place.status === 'CLOSED' ? 'closed' : type}) border-box`,
       }}
       className="shadow-card rounded-sheet border-4 border-transparent px-[15px] pb-[15px]"
     >
@@ -65,16 +65,19 @@ export function PlaceCardView({
           />
         )}
         {/* 저장 안 한 곳은 아래에 [위시에 저장]이 있어서 여기에는 ✕ 만 둬요 (1-12-3) */}
-        {type !== 'none' && (
+        {type !== 'basic' && (
           <RoundButton
             label="위시에 저장"
             // 폐업한 곳은 새로 담을 수 없어요. 위시 카드에서는 담은 모임을 뺄 수 있어서 열어 둬요
-            disabled={place.isClosed && type !== 'wish'}
+            disabled={place.status === 'CLOSED' && type !== 'wish'}
             onClick={() => actions.onWish(card)}
           >
             <WishIcon
               filled={isSaved}
-              className={cn('size-4', place.isClosed ? 'text-gray-500' : 'text-pin-wish')}
+              className={cn(
+                'size-4',
+                place.status === 'CLOSED' ? 'text-gray-500' : 'text-pin-wish',
+              )}
             />
           </RoundButton>
         )}
@@ -97,7 +100,7 @@ export function PlaceCardView({
           </p>
           <h2 className="text-title-3 truncate">{place.name}</h2>
           <p className="text-caption truncate text-gray-700">{formatShortAddress(place.address)}</p>
-          {(single || type === 'none') && (
+          {(single || type === 'basic') && (
             <p className="text-caption mt-1 line-clamp-2 break-keep text-gray-700">
               {single ? recordText(single) : '아직 담은 모임이 없는 곳'}
             </p>
@@ -106,7 +109,7 @@ export function PlaceCardView({
       </div>
 
       {rows.length > 1 && <CardRows card={card} actions={actions} />}
-      {place.isClosed && (
+      {place.status === 'CLOSED' && (
         <p className="text-caption mt-3 rounded-lg bg-gray-50 px-3 py-2 text-gray-700">
           폐업한 장소예요. 담아둔 기록은 그대로 남아요
         </p>
@@ -118,7 +121,7 @@ export function PlaceCardView({
 
 /** 첫 줄 : 컴공24 | 위시 · 음식점 / 위시 · 4개 모임 / 카페 */
 function CardMeta({ card }: { card: PlaceCard }) {
-  if (card.type === 'none')
+  if (card.type === 'basic')
     return <b className="font-medium text-gray-900">{card.place.categoryName}</b>
   const label = KIND_LABEL[card.type]
   if (card.rows.length === 1) {
@@ -134,21 +137,21 @@ function CardMeta({ card }: { card: PlaceCard }) {
   return `${label} · ${card.rows.length}개${card.type === 'moment' ? '' : ' 모임'}`
 }
 
-const appointmentText = (r: AppointmentRecord) =>
+const planText = (r: PlanRecord) =>
   r.status === 'CONFIRMED' && r.date ? formatConfirmedDay(r.date) : '날짜 정하는 중'
 
 const momentText = (r: MomentRecord) =>
   r.isOpened ? formatVisited(r.visitedAt) : formatCollecting(r.uploadedCount, r.memberCount)
 
 /** 모임이 하나일 때 넷째 줄 */
-function recordText(record: WishRecord | AppointmentRecord | MomentRecord) {
+function recordText(record: WishRecord | PlanRecord | MomentRecord) {
   if (record.type === 'WISH') {
     return `${formatLikes(record.likeCount, record.group.memberCount)} · ${withNim(record.savedBy.name)}이 담음`
   }
   if (record.type === 'MOMENT') return momentText(record)
-  return record.status === 'COORDINATING'
-    ? `${appointmentText(record)} · ${formatResponded(record.respondedCount, record.memberCount)}`
-    : appointmentText(record)
+  return record.status === 'NEGOTIATING'
+    ? `${planText(record)} · ${formatResponded(record.respondedCount, record.memberCount)}`
+    : planText(record)
 }
 
 /** 모임이 여럿일 때 모임별 줄 (1-10-1 ~ 3) */
@@ -170,7 +173,7 @@ function CardRows({ card, actions }: { card: PlaceCard; actions: PlaceCardAction
         </>
       ) : (
         <RecordLinks
-          rows={card.rows.slice(0, PREVIEW_ROWS) as (AppointmentRecord | MomentRecord)[]}
+          rows={card.rows.slice(0, PREVIEW_ROWS) as (PlanRecord | MomentRecord)[]}
           onOpen={actions.onOpenRecord}
         />
       )}
@@ -202,19 +205,19 @@ export function RecordLinks({
   rows,
   onOpen,
 }: {
-  rows: (AppointmentRecord | MomentRecord)[]
-  onOpen: (record: AppointmentRecord | MomentRecord) => void
+  rows: (PlanRecord | MomentRecord)[]
+  onOpen: (record: PlanRecord | MomentRecord) => void
 }) {
   return rows.map((row) => (
     <button
-      key={row.type === 'MOMENT' ? row.momentId : row.appointmentId}
+      key={row.type === 'MOMENT' ? row.momentId : row.planId}
       type="button"
       onClick={() => onOpen(row)}
       className="flex h-9 w-full items-center gap-1 text-left"
     >
       <RowText
         name={row.group.name}
-        detail={row.type === 'MOMENT' ? momentText(row) : appointmentText(row)}
+        detail={row.type === 'MOMENT' ? momentText(row) : planText(row)}
       />
       <ChevronRightIcon className="size-4 shrink-0 text-gray-400" />
     </button>
@@ -235,10 +238,10 @@ function CardButtons({ card, actions }: { card: PlaceCard; actions: PlaceCardAct
     </Button>
   )
   const share = () => actions.onShare(card)
-  const gap = card.rows.length > 1 || card.place.isClosed ? 'mt-3' : 'mt-5.5'
+  const gap = card.rows.length > 1 || card.place.status === 'CLOSED' ? 'mt-3' : 'mt-5.5'
 
   // 약속 · 모먼트가 딱 2개면 두 줄이 다 보여서 [더보기] 없이 공유 버튼 하나만 (1-10-1a, 1-10-3a)
-  if ((card.type === 'appointment' || card.type === 'moment') && card.rows.length === 2) {
+  if ((card.type === 'plan' || card.type === 'moment') && card.rows.length === 2) {
     return <div className={cn('flex', gap)}>{main('채팅방에 공유', share)}</div>
   }
 
@@ -257,18 +260,18 @@ function CardButtons({ card, actions }: { card: PlaceCard; actions: PlaceCardAct
       )}
       {card.type === 'wish' &&
         // 폐업한 곳은 새 약속을 잡을 수 없어요 (P-지도-08)
-        main('약속 잡기', () => actions.onMakeAppointment(card), card.place.isClosed)}
-      {(card.type === 'appointment' || card.type === 'moment') &&
+        main('약속 잡기', () => actions.onMakePlan(card), card.place.status === 'CLOSED')}
+      {(card.type === 'plan' || card.type === 'moment') &&
         (card.rows.length > 1
           ? main(`${KIND_LABEL[card.type]} 더보기`, actions.onShowAll)
           : main(`${KIND_LABEL[card.type]} 보기`, () => actions.onOpenRecord(card.rows[0])))}
-      {card.type === 'none' &&
+      {card.type === 'basic' &&
         main(
           <>
             <WishIcon className="size-4" /> 위시에 저장
           </>,
           () => actions.onWish(card),
-          card.place.isClosed, // 폐업한 곳은 새로 담을 수 없어요
+          card.place.status === 'CLOSED', // 폐업한 곳은 새로 담을 수 없어요
         )}
     </div>
   )

@@ -14,11 +14,11 @@ export function GroupFilterSheet({
 }: {
   open: boolean
   groups: Group[]
-  selectedId: string | null
-  onSelect: (groupId: string | null) => void
+  selectedId: number | null
+  onSelect: (groupId: number | null) => void
   onClose: () => void
 }) {
-  const row = (id: string | null, name: string, imageUrl: string | null) => (
+  const row = (id: number | null, name: string, imageUrl: string | null) => (
     <li key={id ?? 'all'}>
       <button
         type="button"
@@ -49,7 +49,7 @@ export function GroupFilterSheet({
       {groups.length ? (
         <ul className="-mx-2">
           {row(null, '전체', null)}
-          {groups.map((g) => row(g.id, g.name, g.imageUrl))}
+          {groups.map((g) => row(g.groupId, g.name, g.imageUrl))}
         </ul>
       ) : (
         <NoGroupState />

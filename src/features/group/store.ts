@@ -5,8 +5,8 @@ import { create } from 'zustand'
  * 여기에는 "어떤 모임을 골랐는지" id 만 둬요.
  */
 interface GroupState {
-  currentGroupId: string | null
-  setCurrentGroupId: (groupId: string | null) => void
+  currentGroupId: number | null
+  setCurrentGroupId: (groupId: number | null) => void
 }
 
 export const useGroupStore = create<GroupState>((set) => ({

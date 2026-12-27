@@ -39,7 +39,7 @@ npm · Node 24 · Prettier · oxlint · GitHub Actions(CI: lint, format, build) 
 src/
 ├─ app/        라우터, Provider, 레이아웃
 ├─ pages/      라우트별 페이지
-├─ features/   기능별 폴더 (map · appointment · chat · auth · group · moment · my)
+├─ features/   기능별 폴더 (map · plan · chat · auth · group · moment · my)
 ├─ shared/     공통 (ui · api · lib · types · styles)
 └─ mocks/      MSW 가짜 API
 ```
@@ -59,7 +59,7 @@ src/
 - `shared/api`: axios 인스턴스(토큰, 10초 타임아웃, 401 처리), `ApiResponse`/`ApiError`, `queryKeys`, `queryClient`
 - `shared/ui`: Button, Spinner, Skeleton, toast/Toaster, BottomSheet(모달·지도용 2단계), Modal, ConfirmDialog, Header, BottomTab, EmptyState, ErrorState, Overlay(시트·모달 고정 레이어)
 - `shared/lib`: 날짜 · 글자 표기(UX 라이팅 가이드), 토큰 저장소, `cn`, `useDelayedFlag`, `useOnline`
-- `shared/types`: User, Group, Place, Appointment, ChatMessage (백엔드 명세 나오면 수정)
+- `shared/types`: User, Group, Place, Plan, ChatMessage (백엔드 명세 나오면 수정)
 - `shared/styles`: 디자인 토큰 (피그마 디자인시스템)
 - 스토어: `useAuthStore`, `useGroupStore`, `useMapFilterStore`
 - 라우트와 레이아웃, 각 화면 자리(Placeholder)

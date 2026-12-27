@@ -137,7 +137,7 @@ export const WishIcon = ({ filled, ...p }: IconProps & { filled?: boolean }) =>
 
 /** 업종 아이콘 : 일반 핀, 사진 없는 장소 카드 */
 export function CategoryIcon({ category, ...p }: IconProps & { category: PlaceCategory }) {
-  if (category === 'FOOD') {
+  if (category === 'RESTAURANT') {
     return (
       <Line viewBox="192.1 514.6 16.8 16.8" {...p}>
         <path
@@ -202,7 +202,7 @@ export function PinIcon({
       </Solid>
     )
   }
-  if (kind === 'appointment') {
+  if (kind === 'plan') {
     return (
       <Solid viewBox="101.2 278.2 21.6 21.6" {...p}>
         <circle cx="106.75" cy="284.5" r="3.375" />
@@ -242,7 +242,7 @@ export const LockIcon = (p: IconProps) => (
 
 // ─── 검색 목록 (1-12, 1-12-1) ───
 
-/** 검색 목록 왼쪽 아이콘. word = 검색어 기록, none = 일반 장소 */
+/** 검색 목록 왼쪽 아이콘. word = 검색어 기록, basic = 일반 장소 */
 export function SearchRowIcon({ kind, ...p }: IconProps & { kind: PlaceCardType | 'word' }) {
   if (kind === 'word') {
     return (
@@ -259,7 +259,7 @@ export function SearchRowIcon({ kind, ...p }: IconProps & { kind: PlaceCardType 
       </Solid>
     )
   }
-  if (kind === 'appointment') {
+  if (kind === 'plan') {
     return (
       <Solid viewBox="104 713 16 16" {...p}>
         <circle cx="109.594" cy="717.281" r="2.84375" />
@@ -309,9 +309,9 @@ export const NoWishArt = (p: IconProps) => (
   </svg>
 )
 /** 약속 없음 (1-3) */
-export const NoAppointmentArt = (p: IconProps) => (
+export const NoPlanArt = (p: IconProps) => (
   <svg viewBox="476 173 96 96" aria-hidden {...p}>
-    <BlueGradient id="no-appointment" y1={197} y2={213} />
+    <BlueGradient id="no-plan" y1={197} y2={213} />
     <g stroke="var(--color-blue-normal)" strokeWidth="5" strokeLinecap="round">
       <rect
         x="495"
@@ -325,7 +325,7 @@ export const NoAppointmentArt = (p: IconProps) => (
       />
       <path
         d="M494 207C494 201.477 498.477 197 504 197H544C549.523 197 554 201.477 554 207V213H494V207Z"
-        fill="url(#no-appointment)"
+        fill="url(#no-plan)"
         stroke="none"
       />
       <path d="M510.5 192.5V200.5M537.5 192.5V200.5M517 222L531 236M531 222L517 236" />
