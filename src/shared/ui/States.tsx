@@ -38,7 +38,7 @@ export function ErrorState({
       className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center"
     >
       <p className="text-body-1 font-semibold text-gray-800">{title}</p>
-      <p className="text-body-2 text-gray-500">{description}</p>
+      {description && <p className="text-body-2 text-gray-500">{description}</p>}
       {onRetry && (
         <Button variant="outline" size="md" className="mt-3" loading={retrying} onClick={onRetry}>
           다시 시도
