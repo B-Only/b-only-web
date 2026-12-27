@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { formatConfirmedDay, formatVisited } from '@/shared/lib/date'
 import {
@@ -8,10 +8,10 @@ import {
   formatShortAddress,
   withNim,
 } from '@/shared/lib/text'
-import { Button } from '@/shared/ui'
+import { Button, CloseIcon } from '@/shared/ui'
 import { KIND_LABEL } from '../lib/messages'
 import type { AppointmentRecord, MomentRecord, PlaceCard, WishRecord } from '../types'
-import { CategoryIcon, ChevronRightIcon, CloseIcon, LikeIcon, ShareIcon, WishIcon } from './icons'
+import { CategoryIcon, ChevronRightIcon, LikeIcon, ShareIcon, WishIcon } from './icons'
 
 /** 카드에서 할 수 있는 일. 화면 이동과 시트는 MapPage 가 맡아요 */
 export interface PlaceCardActions {
@@ -21,8 +21,8 @@ export interface PlaceCardActions {
   onLike: (wish: WishRecord) => void
   onMakeAppointment: (card: PlaceCard) => void
   onOpenRecord: (record: AppointmentRecord | MomentRecord) => void
-  /** 약속 · 모먼트가 3개 이상일 때 전체 목록 */
-  onShowAll: (card: PlaceCard) => void
+  /** 줄이 3개 이상일 때 전체 목록 시트 */
+  onShowAll: () => void
 }
 
 const PREVIEW_ROWS = 2 // 여러 모임이면 줄은 2개까지
@@ -51,11 +51,19 @@ export function PlaceCardView({
       <span aria-hidden className="mx-auto block h-1 w-8 rounded-full bg-gray-300" />
       <div className="relative -mr-1.5 flex h-11 items-center justify-end">
         <div className="absolute inset-x-0 flex justify-center">{pager}</div>
-        <RoundButton label="위시에 저장" onClick={() => actions.onWish(card)}>
-          <WishIcon filled={isSaved} className="size-4" />
-        </RoundButton>
+        {/* 저장 안 한 곳은 아래에 [위시에 저장]이 있어서 여기에는 ✕ 만 둬요 (1-12-3) */}
+        {type !== 'none' && (
+          <RoundButton
+            label="위시에 저장"
+            // 폐업한 곳은 새로 담을 수 없어요. 위시 카드에서는 담은 모임을 뺄 수 있어서 열어 둬요
+            disabled={place.isClosed && type !== 'wish'}
+            onClick={() => actions.onWish(card)}
+          >
+            <WishIcon filled={isSaved} className="size-4" />
+          </RoundButton>
+        )}
         <RoundButton label="닫기" onClick={actions.onClose}>
-          <CloseIcon className="size-4" />
+          <CloseIcon className="size-4 text-gray-700" />
         </RoundButton>
       </div>
 
@@ -128,28 +136,18 @@ function recordText(record: WishRecord | AppointmentRecord | MomentRecord) {
 
 /** 모임이 여럿일 때 모임별 줄 (1-10-1 ~ 3) */
 function CardRows({ card, actions }: { card: PlaceCard; actions: PlaceCardActions }) {
-  const [showAll, setShowAll] = useState(false)
-
   return (
     <div className="rounded-card mt-3 max-h-48 overflow-y-auto bg-gray-50 px-3 py-1">
       {card.type === 'wish' ? (
         <>
-          {(showAll ? card.rows : card.rows.slice(0, PREVIEW_ROWS)).map((wish) => (
-            <div key={wish.wishId} className="flex items-center gap-2">
-              <RowText
-                name={wish.group.name}
-                detail={formatLikes(wish.likeCount, wish.group.memberCount)}
-              />
-              <LikeButton wish={wish} onLike={actions.onLike} small />
-            </div>
-          ))}
+          <WishRows rows={card.rows.slice(0, PREVIEW_ROWS)} onLike={actions.onLike} />
           {card.rows.length > PREVIEW_ROWS && (
             <button
               type="button"
-              onClick={() => setShowAll(!showAll)}
+              onClick={actions.onShowAll}
               className="text-caption h-9 w-full text-gray-600"
             >
-              {showAll ? '접기' : '더보기'}
+              더보기
             </button>
           )}
         </>
@@ -161,6 +159,25 @@ function CardRows({ card, actions }: { card: PlaceCard; actions: PlaceCardAction
       )}
     </div>
   )
+}
+
+/** 모임별 좋아요 수와 좋아요 버튼. 카드 안과 전체 보기 시트가 같이 써요 (1-7-5, 1-7-5-1) */
+export function WishRows({
+  rows,
+  onLike,
+}: {
+  rows: WishRecord[]
+  onLike: (wish: WishRecord) => void
+}) {
+  return rows.map((wish) => (
+    <div key={wish.wishId} className="flex items-center gap-2">
+      <RowText
+        name={wish.group.name}
+        detail={formatLikes(wish.likeCount, wish.group.memberCount)}
+      />
+      <LikeButton wish={wish} onLike={onLike} small />
+    </div>
+  ))
 }
 
 /** 누르면 약속 · 모먼트 상세로 가는 줄. 카드 안과 전체 보기 시트가 같이 써요 */
@@ -218,14 +235,14 @@ function CardButtons({ card, actions }: { card: PlaceCard; actions: PlaceCardAct
         onClick={share}
         className="border-line flex size-11 shrink-0 items-center justify-center rounded-full border"
       >
-        <ShareIcon className="size-5" />
+        <ShareIcon className="size-4" />
       </button>
       {card.type === 'wish' &&
         // 폐업한 곳은 새 약속을 잡을 수 없어요 (P-지도-08)
         main('약속 잡기', () => actions.onMakeAppointment(card), card.place.isClosed)}
       {(card.type === 'appointment' || card.type === 'moment') &&
         (card.rows.length > 1
-          ? main(`${KIND_LABEL[card.type]} 더보기`, () => actions.onShowAll(card))
+          ? main(`${KIND_LABEL[card.type]} 더보기`, actions.onShowAll)
           : main(`${KIND_LABEL[card.type]} 보기`, () => actions.onOpenRecord(card.rows[0])))}
       {card.type === 'none' &&
         main(
@@ -258,12 +275,12 @@ function LikeButton({
     >
       <span
         className={cn(
-          'bg-bg flex items-center justify-center rounded-full border',
+          'bg-bg border-line flex items-center justify-center rounded-full border',
           small ? 'size-8' : 'size-11',
-          wish.isLikedByMe ? 'border-primary text-primary' : 'border-line text-gray-700',
+          wish.isLikedByMe ? 'text-primary' : 'text-gray-700',
         )}
       >
-        <LikeIcon className={small ? 'size-4' : 'size-5'} />
+        <LikeIcon filled={wish.isLikedByMe} className="size-4" />
       </span>
     </button>
   )
@@ -271,18 +288,21 @@ function LikeButton({
 
 const RoundButton = ({
   label,
+  disabled,
   onClick,
   children,
 }: {
   label: string
+  disabled?: boolean
   onClick: () => void
   children: ReactNode
 }) => (
   <button
     type="button"
     aria-label={label}
+    disabled={disabled}
     onClick={onClick}
-    className="z-10 flex size-10 items-center justify-center"
+    className="z-10 flex size-10 items-center justify-center disabled:opacity-40"
   >
     <span className="flex size-7 items-center justify-center rounded-full bg-gray-100">
       {children}

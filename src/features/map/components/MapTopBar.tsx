@@ -43,7 +43,7 @@ export function MapTopBar({
             onClick={() => navigate('/map/search')}
             className="text-body-2 flex h-full min-w-0 flex-1 items-center gap-2 pl-4 text-gray-500"
           >
-            <SearchIcon className="size-5 shrink-0 text-gray-900" />
+            <SearchIcon className="size-5 shrink-0 text-gray-800" />
             장소, 동네 검색
           </button>
           <button
@@ -56,7 +56,7 @@ export function MapTopBar({
               <GroupAvatar name={group.name} imageUrl={group.imageUrl} className="size-8" />
             ) : (
               <span className="text-body-3 flex h-8 items-center gap-0.5 rounded-full bg-gray-200 pr-2 pl-3 font-semibold">
-                모임 <ChevronDownIcon className="size-4" />
+                모임 <ChevronDownIcon className="size-3.5" />
               </span>
             )}
           </button>
@@ -65,12 +65,9 @@ export function MapTopBar({
           type="button"
           aria-label={hasUnread ? '알림, 안 읽은 알림 있음' : '알림'}
           onClick={() => navigate('/notifications')}
-          className="bg-bg shadow-float relative flex size-11 shrink-0 items-center justify-center rounded-full"
+          className="bg-bg shadow-float flex size-11 shrink-0 items-center justify-center rounded-full"
         >
-          <BellIcon className="size-6" />
-          {hasUnread && (
-            <span className="bg-danger border-bg absolute top-2.5 right-2.5 size-2.5 rounded-full border-2" />
-          )}
+          <BellIcon hasUnread={hasUnread} className="size-6" />
         </button>
       </div>
 

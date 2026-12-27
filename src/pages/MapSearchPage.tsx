@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useSavedPlaces, useSearchPlaces } from '@/features/map/api/places'
-import { ClearIcon, CloseIcon, PinIcon, SearchIcon } from '@/features/map/components/icons'
+import { ClearIcon, SearchRowIcon } from '@/features/map/components/icons'
 import { SearchBar } from '@/features/map/components/SearchBar'
 import { cardsOf } from '@/features/map/lib/cards'
 import { useOpenPlace } from '@/features/map/hooks/useOpenPlace'
@@ -12,7 +12,7 @@ import { formatShortAddress } from '@/shared/lib/text'
 import { useDebounced } from '@/shared/lib/useDebounced'
 import { useDelayedFlag } from '@/shared/lib/useDelayedFlag'
 import type { Place } from '@/shared/types'
-import { ErrorState, Skeleton } from '@/shared/ui'
+import { CloseIcon, ErrorState, Skeleton } from '@/shared/ui'
 
 const SEARCH_DELAY = 300 // 글자를 치고 0.3초 멈추면 검색 (P-목록-02)
 
@@ -80,9 +80,9 @@ export default function MapSearchPage() {
               // 누르는 동안 입력칸이 풀리지 않게 해서 키보드를 그대로 둬요
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => setText('')}
-              className="flex size-11 shrink-0 items-center justify-center text-gray-400"
+              className="flex size-11 shrink-0 items-center justify-center text-gray-300"
             >
-              <ClearIcon className="size-5" />
+              <ClearIcon className="size-4.5" />
             </button>
           )}
         </form>
@@ -128,11 +128,7 @@ function RecentList({ onSelect }: { onSelect: (item: RecentSearch) => void }) {
                 className="flex min-w-0 flex-1 items-center gap-3 py-2.5 text-left"
               >
                 <RowIcon>
-                  {item.type === 'word' ? (
-                    <SearchIcon className="size-4" />
-                  ) : (
-                    <PinIcon kind="none" category="ETC" className="size-4" />
-                  )}
+                  <SearchRowIcon kind={item.type === 'word' ? 'word' : 'none'} className="size-4" />
                 </RowIcon>
                 <span className="text-body-2 truncate">{name}</span>
               </button>
@@ -171,7 +167,7 @@ function ResultList({ query, onSelect }: { query: string; onSelect: (entry: Plac
               className="flex w-full items-center gap-3 py-2.5 text-left"
             >
               <RowIcon>
-                <PinIcon kind={card.type} category="ETC" className="size-4" />
+                <SearchRowIcon kind={card.type} className="size-4" />
               </RowIcon>
               <span className="min-w-0 flex-1">
                 <span className="text-body-2 block truncate font-semibold">{entry.place.name}</span>

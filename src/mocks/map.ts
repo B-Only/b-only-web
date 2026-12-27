@@ -154,6 +154,11 @@ const savedAtStart: PlaceEntry[] = [
     place: place(9, '서울숲', 'ETC', 37.5627, 126.9764, '뚝섬로 273'),
     records: [moment('g1', 12, false)],
   },
+  {
+    // UMC 11th plan 의 네 번째 위시 → 목록에 [더보기]가 나와요 (1-2)
+    place: place(10, '서울숲 피크닉', 'ETC', 37.5678, 126.9752, '뚝섬로 300'),
+    records: [wish('g1', 3, 100)],
+  },
 ]
 
 /** 저장 안 한 장소 (일반 핀) */

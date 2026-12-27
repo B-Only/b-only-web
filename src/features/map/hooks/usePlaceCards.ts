@@ -12,7 +12,7 @@ import {
 } from '../api/places'
 import { useSharePlace } from '../api/share'
 import type { PlaceCardActions } from '../components/PlaceCardView'
-import { cardsAtSpot, cardsOf } from '../lib/cards'
+import { cardsAtSpot, cardsOf, keepWishOrder, wishOrderOf } from '../lib/cards'
 import { spotKey } from '../lib/pins'
 import type { MapFilter } from '../store'
 import type { PlaceCard, PlaceEntry, PlaceGroup, PlaceRecord } from '../types'
@@ -31,6 +31,13 @@ export interface Selection {
 }
 
 const NO_ENTRIES: PlaceEntry[] = []
+
+/** 열 때 위시 줄 순서를 함께 정해 둬요 */
+type OpenSelection = Selection & { wishOrder: number[] }
+const withWishOrder = (selection: Selection): OpenSelection => ({
+  ...selection,
+  wishOrder: wishOrderOf(selection.entries),
+})
 
 const recordId = (r: PlaceRecord) =>
   r.type === 'WISH' ? `w${r.wishId}` : r.type === 'MOMENT' ? r.momentId : r.appointmentId
@@ -65,19 +72,27 @@ export function usePlaceCards(filter: MapFilter, initial: Selection | null = nul
   const restoreWish = useRestoreWish()
   const sharePlace = useSharePlace()
 
-  const [selection, setSelection] = useState(initial)
+  const [selection, setSelection] = useState(() => initial && withWishOrder(initial))
   const [wishCard, setWishCard] = useState<PlaceCard | null>(null)
   const [shareCard, setShareCard] = useState<PlaceCard | null>(null)
-  const [allRowsOf, setAllRowsOf] = useState<PlaceCard | null>(null)
+  const [showAllRows, setShowAllRows] = useState(false)
 
   const entries = usePlaceEntries(selection?.entries ?? NO_ENTRIES)
-  const cards = selection ? cardsOfSelection({ ...selection, entries }, filter) : []
+  const cards = selection
+    ? cardsOfSelection({ ...selection, entries }, filter).map((card) =>
+        keepWishOrder(card, selection.wishOrder),
+      )
+    : []
   const index = Math.min(selection?.index ?? 0, cards.length - 1)
   const current = cards[index] as PlaceCard | undefined
 
   const setIndex = (next: number) => setSelection((now) => now && { ...now, index: next })
-  const open = (next: Omit<Selection, 'index'>) => setSelection({ ...next, index: 0 })
-  const close = useCallback(() => setSelection(null), [])
+  const open = (next: Omit<Selection, 'index'>) =>
+    setSelection(withWishOrder({ ...next, index: 0 }))
+  const close = useCallback(() => {
+    setSelection(null)
+    setShowAllRows(false)
+  }, [])
 
   /** 위시에 담은 장소 → 카드의 위시 버튼이 채워져요 */
   const wishedPlaceIds = useMemo(
@@ -91,7 +106,11 @@ export function usePlaceCards(filter: MapFilter, initial: Selection | null = nul
   )
 
   // 토스트가 시트나 카드를 가리지 않게 그 위에 띄워요. 화면을 나가면 원래 위치로
-  const toastBottom = shareCard ? 'calc(100% - 172px)' : current ? '20rem' : '10rem'
+  const toastBottom = shareCard
+    ? 'calc(100% - 172px)'
+    : current
+      ? 'var(--card-top, 22rem)'
+      : '11rem'
   useEffect(() => {
     const root = document.documentElement.style
     root.setProperty('--toast-bottom', toastBottom)
@@ -110,7 +129,7 @@ export function usePlaceCards(filter: MapFilter, initial: Selection | null = nul
   const updateCards = (card: PlaceCard, records: PlaceRecord[]) => {
     if (!selection) return
     const { placeId } = card.place
-    const next: Selection = {
+    const next: OpenSelection = {
       ...selection,
       entries: records.length
         ? entries.map((e) => (e.place.placeId === placeId ? { ...e, records } : e))
@@ -157,7 +176,7 @@ export function usePlaceCards(filter: MapFilter, initial: Selection | null = nul
     onMakeAppointment: notReady,
     onOpenRecord: (record) =>
       record.type === 'MOMENT' ? navigate(`/moments/${record.momentId}`) : notReady(),
-    onShowAll: setAllRowsOf,
+    onShowAll: () => setShowAllRows(true), // 보고 있는 카드의 전체 목록
   }
 
   return {
@@ -187,7 +206,10 @@ export function usePlaceCards(filter: MapFilter, initial: Selection | null = nul
         sharePlace.mutate({ card, group }, { onSuccess: () => setShareCard(null) }),
       close: () => setShareCard(null),
     },
-    allRows: { card: allRowsOf, close: () => setAllRowsOf(null) },
+    allRows: {
+      card: showAllRows && current ? current : null,
+      close: () => setShowAllRows(false),
+    },
   }
 }
 

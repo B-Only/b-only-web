@@ -23,11 +23,15 @@ function AppFrame({ children }: { children: ReactNode }) {
   )
 }
 
-/** 하단 탭이 있는 화면 (지도 · 채팅 목록 · 모먼트 · 마이) */
+/**
+ * 하단 탭이 있는 화면 (지도 · 채팅 목록 · 모먼트 · 마이)
+ * 탭이 화면 위에 떠 있어서, 마지막 내용이 가려지지 않게 아래를 --bottom-tab-space 만큼 비워 둬요.
+ * 지도처럼 탭 뒤까지 꽉 채울 화면은 바깥을 absolute inset-0 으로 잡아요.
+ */
 export function TabLayout() {
   return (
     <AppFrame>
-      <main className="relative min-h-0 flex-1 overflow-y-auto">
+      <main className="relative min-h-0 flex-1 overflow-y-auto pb-(--bottom-tab-space) [--bottom-tab-space:calc(max(22px,env(safe-area-inset-bottom))+58px)]">
         <Outlet />
       </main>
       <BottomTab />

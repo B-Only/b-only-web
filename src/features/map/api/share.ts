@@ -36,6 +36,7 @@ export function useSharePlace() {
       const isGone = error instanceof ApiError && (error.status === 403 || error.status === 404)
       toast(isGone ? '삭제된 모임이라 보낼 수 없어요' : failMessage('채팅방에 보내지', error))
     },
-    onSettled: () => client.invalidateQueries({ queryKey: queryKeys.groups() }), // 대화 순서나 없어진 모임 반영
+    // 대화 순서나 없어진 모임 반영. 기다리지 않아야 시트가 바로 닫혀요
+    onSettled: () => void client.invalidateQueries({ queryKey: queryKeys.groups() }),
   })
 }

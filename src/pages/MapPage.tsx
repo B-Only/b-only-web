@@ -81,7 +81,8 @@ export default function MapPage() {
   // 자동으로 한 번 더 시도한 뒤에도 실패하면 토스트 (P-예외-09). 전에 받은 핀은 그대로 둬요
   const { isError, errorUpdatedAt, refetch } = saved
   useEffect(() => {
-    if (isError)
+    // 인터넷이 끊긴 거면 지도 자리에 안내가 떠 있어서 토스트는 띄우지 않아요
+    if (isError && navigator.onLine)
       toast('저장한 핀을 불러오지 못했어요', { label: '다시 시도', onClick: () => refetch() })
   }, [isError, errorUpdatedAt, refetch])
 
@@ -144,11 +145,18 @@ export default function MapPage() {
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
-      <MapView focus={focus} onViewChange={setView} onMapClick={cards.close}>
+    <div className="absolute inset-0 overflow-hidden">
+      <MapView
+        focus={focus}
+        coveredBottom={cards.cards.length ? 0 : LIST_SHEET_HEIGHT}
+        onViewChange={setView}
+        // 지도 빈 곳을 누르면 카드가 있으면 카드를 닫고, 없으면 펼친 목록을 접어요
+        onMapClick={cards.cards.length ? cards.close : () => setSnap('collapsed')}
+      >
         <MapPins
           spots={spots}
           selected={cards.selectedPin}
+          showCategory={filter.place !== null}
           onSelect={(spot) => {
             setSnap('collapsed')
             cards.open({
@@ -164,9 +172,7 @@ export default function MapPage() {
         group={group}
         onChange={changeFilter}
         onOpenGroups={() => {
-          // TODO: 모임이 없을 때는 0-12(모임 선택 · 모임 없음) 화면으로
-          if (groups.data?.length) setGroupsOpen(true)
-          else if (groups.data) toast('먼저 모임을 만들거나 초대 코드로 들어가 주세요')
+          if (groups.data) setGroupsOpen(true)
           else groups.refetch()
         }}
       />
@@ -183,10 +189,12 @@ export default function MapPage() {
             tab={tab}
             onTabChange={setTab}
             lists={lists}
+            hasNoGroup={groups.data?.length === 0}
             isError={isError}
             isRetrying={saved.isFetching}
             onRetry={() => refetch()}
             onSelect={selectFromList}
+            onLike={cards.actions.onLike}
           />
         </>
       )}

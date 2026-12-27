@@ -2,6 +2,7 @@ import { cn } from '@/shared/lib/cn'
 import type { Group } from '@/shared/types'
 import { BottomSheet } from '@/shared/ui'
 import { GroupAvatar } from './GroupAvatar'
+import { NoGroupState } from './NoGroupState'
 
 /** 모임 고르기 (1-5). 고른 모임의 핀과 목록만 보여줘요 */
 export function GroupFilterSheet({
@@ -45,10 +46,14 @@ export function GroupFilterSheet({
 
   return (
     <BottomSheet open={open} onClose={onClose} title="볼 지도를 골라 주세요">
-      <ul className="-mx-2">
-        {row(null, '전체', null)}
-        {groups.map((g) => row(g.id, g.name, g.imageUrl))}
-      </ul>
+      {groups.length ? (
+        <ul className="-mx-2">
+          {row(null, '전체', null)}
+          {groups.map((g) => row(g.id, g.name, g.imageUrl))}
+        </ul>
+      ) : (
+        <NoGroupState />
+      )}
     </BottomSheet>
   )
 }

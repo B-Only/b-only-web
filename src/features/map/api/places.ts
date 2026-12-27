@@ -189,7 +189,7 @@ export function useToggleLike() {
     onError: (error, wish) => {
       const { likeCount, isLikedByMe } = wish
       patchWish(client, wish.wishId, (w) => ({ ...w, likeCount, isLikedByMe }))
-      toast(failMessage(isLikedByMe ? '좋아요를 취소하지' : '좋아요를 누르지', error))
+      toast(failMessage('좋아요를 반영하지', error))
     },
   })
 }

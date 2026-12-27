@@ -8,12 +8,19 @@ import { BottomSheet, EmptyState, ErrorState, Skeleton, type SheetSnap } from '@
 import type { toLists, WishGroup } from '../lib/lists'
 import { KIND_LABEL } from '../lib/messages'
 import type { KindFilter } from '../store'
-import type { AppointmentRecord, MomentRecord, PlaceRecord, RecordGroup } from '../types'
+import type {
+  AppointmentRecord,
+  MomentRecord,
+  PlaceRecord,
+  RecordGroup,
+  WishRecord,
+} from '../types'
 import { GroupAvatar } from './GroupAvatar'
-import { LikeIcon } from './icons'
+import { LikeIcon, NoAppointmentArt, NoMomentArt, NoWishArt } from './icons'
+import { NoGroupState } from './NoGroupState'
 
 export type ListTab = Exclude<KindFilter, 'all'>
-export const LIST_SHEET_HEIGHT = 84 // 접힌 높이 : 손잡이 + 탭
+export const LIST_SHEET_HEIGHT = 148 // 접힌 높이 : 손잡이 + 목록 탭 + 그 위에 떠 있는 하단 탭
 const TABS: ListTab[] = ['wish', 'appointment', 'moment']
 const WISH_PREVIEW = 3 // 모임마다 3개까지 보여주고 [더보기] (P-목록-01)
 
@@ -24,10 +31,12 @@ export function MapListSheet({
   tab,
   onTabChange,
   lists,
+  hasNoGroup,
   isError,
   isRetrying,
   onRetry,
   onSelect,
+  onLike,
 }: {
   snap: SheetSnap
   onSnapChange: (snap: SheetSnap) => void
@@ -35,10 +44,12 @@ export function MapListSheet({
   onTabChange: (tab: ListTab) => void
   /** 불러오는 중이거나 실패하면 undefined */
   lists?: ReturnType<typeof toLists>
+  hasNoGroup: boolean
   isError: boolean
   isRetrying: boolean
   onRetry: () => void
   onSelect: (place: Place, record: PlaceRecord) => void
+  onLike: (wish: WishRecord) => void
 }) {
   const expanded = snap === 'expanded'
   const showSkeleton = useDelayedFlag(!lists && !isError)
@@ -46,14 +57,20 @@ export function MapListSheet({
   const content = () => {
     if (!lists) {
       if (isError) return <ErrorState onRetry={onRetry} retrying={isRetrying} />
-      return showSkeleton ? <ListSkeleton /> : null
+      return showSkeleton ? <ListSkeleton tab={tab} /> : null
     }
-    if (!lists.counts[tab]) return <EmptyState {...EMPTY[tab]} /> // TODO: 디자이너에게 빈 화면 그림 받기
+    if (hasNoGroup) return <NoGroupState />
+    if (!lists.counts[tab]) return <EmptyState {...EMPTY[tab]} />
     if (tab === 'wish') {
       return (
         <ul className="space-y-3">
           {lists.wishGroups.map((group) => (
-            <WishGroupCard key={group.group.groupId} {...group} onSelect={onSelect} />
+            <WishGroupCard
+              key={group.group.groupId}
+              {...group}
+              onSelect={onSelect}
+              onLike={onLike}
+            />
           ))}
         </ul>
       )
@@ -114,19 +131,26 @@ export function MapListSheet({
           })}
         </div>
       </div>
-      {expanded && content()}
+      {/* 끝까지 내리면 마지막 줄이 하단 탭 위로 올라와요 */}
+      {expanded && <div className="pb-(--bottom-tab-space)">{content()}</div>}
     </BottomSheet>
   )
 }
 
 /** 1-2 · 1-3 · 1-4 빈 화면 */
-const EMPTY: Record<ListTab, { title: string; description: string }> = {
-  wish: { title: '아직 담은 위시가 없어요', description: '장소를 검색해서 위시에 담아보세요' },
+const EMPTY: Record<ListTab, { icon: ReactNode; title: string; description: string }> = {
+  wish: {
+    icon: <NoWishArt className="size-14" />,
+    title: '아직 담은 위시가 없어요',
+    description: '장소를 검색해서 위시에 담아보세요',
+  },
   appointment: {
+    icon: <NoAppointmentArt className="size-14" />,
     title: '아직 잡힌 약속이 없어요',
     description: '위시에서 [약속 잡기]로 만들 수 있어요',
   },
   moment: {
+    icon: <NoMomentArt className="size-14" />,
     title: '아직 모먼트가 없어요',
     description: '약속에 다녀오면 함께 찍은 사진으로 모먼트가 만들어져요',
   },
@@ -168,7 +192,11 @@ function WishGroupCard({
   group,
   items,
   onSelect,
-}: WishGroup & { onSelect: (place: Place, record: PlaceRecord) => void }) {
+  onLike,
+}: WishGroup & {
+  onSelect: (place: Place, record: PlaceRecord) => void
+  onLike: (wish: WishRecord) => void
+}) {
   const [showAll, setShowAll] = useState(false)
   const visible = showAll ? items : items.slice(0, WISH_PREVIEW)
 
@@ -177,25 +205,29 @@ function WishGroupCard({
       <h3 className="text-title-3">{group.name}</h3>
       <ul className="divide-line divide-y">
         {visible.map(({ place, record }) => (
-          <li key={record.wishId}>
+          <li key={record.wishId} className="flex">
             <button
               type="button"
               onClick={() => onSelect(place, record)}
-              className="flex w-full items-center gap-3 py-2.5 text-left"
+              className="flex min-w-0 flex-1 items-center py-2.5 text-left"
             >
               <PlaceText
                 name={place.name}
                 detail={formatLikes(record.likeCount, group.memberCount)}
               />
-              <span
-                className={cn(
-                  'text-body-2 flex shrink-0 items-center gap-1',
-                  record.isLikedByMe ? 'text-primary' : 'text-gray-500',
-                )}
-              >
-                <LikeIcon className="size-4.5" />
-                {record.likeCount}
-              </span>
+            </button>
+            <button
+              type="button"
+              aria-label={`${place.name} 좋아요 ${record.likeCount}`}
+              aria-pressed={record.isLikedByMe}
+              onClick={() => onLike(record)}
+              className={cn(
+                'text-body-2 flex shrink-0 items-center gap-1 pl-3',
+                record.isLikedByMe ? 'text-primary' : 'text-gray-500',
+              )}
+            >
+              <LikeIcon filled={record.isLikedByMe} className="size-4" />
+              {record.likeCount}
             </button>
           </li>
         ))}
@@ -247,15 +279,37 @@ function PlaceText({ name, detail }: { name: ReactNode; detail: ReactNode }) {
   )
 }
 
-function ListSkeleton() {
-  return (
-    <div className="space-y-5 pt-2">
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="space-y-2">
-          <Skeleton className="h-4 w-2/5" />
-          <Skeleton className="h-3 w-3/5" />
-        </div>
-      ))}
+/** 불러오는 중 : 위시는 모임 카드, 약속 · 모먼트는 모임 사진이 있는 줄 모양 (1-2 · 1-3 · 1-4) */
+function ListSkeleton({ tab }: { tab: ListTab }) {
+  if (tab === 'wish') {
+    return (
+      <div className="space-y-3">
+        {[0, 1].map((card) => (
+          <div key={card} className="rounded-card bg-gray-100 px-4 py-3">
+            <Skeleton className="my-1 h-4 w-2/5" />
+            {[0, 1, 2].map((row) => (
+              <div key={row} className="flex items-center gap-3 py-2.5">
+                <TextSkeleton />
+                <Skeleton className="h-3.5 w-7 rounded-full" />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    )
+  }
+  return [0, 1, 2, 3, 4].map((row) => (
+    <div key={row} className="flex items-center gap-3 py-3">
+      <Skeleton className="size-10 shrink-0 rounded-full" />
+      <TextSkeleton />
     </div>
-  )
+  ))
 }
+
+/** PlaceText 자리 : 장소 이름 + 설명 */
+const TextSkeleton = () => (
+  <div className="flex-1 space-y-2">
+    <Skeleton className="h-3.5 w-3/5" />
+    <Skeleton className="h-2.5 w-2/5" />
+  </div>
+)

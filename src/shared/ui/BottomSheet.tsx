@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '@/shared/lib/cn'
+import { CloseIcon } from './icons'
 import { Overlay } from './Overlay'
 
 export type SheetSnap = 'collapsed' | 'expanded'
@@ -20,7 +21,7 @@ export interface BottomSheetProps {
   /**
    * 'modal'  : 뒤 배경을 어둡게 하고 바깥을 누르면 닫혀요 (공유 시트, 되는 날 시트 등)
    * 'docked' : 지도 홈처럼 항상 떠 있고 접힘/펼침 2단계만 바뀌어요 (지도-01, 지도-05)
-   *            부모(relative) 안쪽 맨 아래에 붙어서 하단 탭을 가리지 않아요
+   *            부모(relative) 안쪽 맨 아래에 붙고, 하단 탭은 그 위에 떠 있어요
    */
   mode?: 'modal' | 'docked'
   /** docked 모드의 접힌 높이 / 펼친 높이 */
@@ -144,9 +145,7 @@ export function BottomSheet({
                 className="-m-1.5 flex size-10 shrink-0 items-center justify-center"
               >
                 <span className="flex size-7 items-center justify-center rounded-full bg-gray-100">
-                  <svg viewBox="0 0 24 24" aria-hidden className="size-4">
-                    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" />
-                  </svg>
+                  <CloseIcon className="size-4 text-gray-700" />
                 </span>
               </button>
             )}

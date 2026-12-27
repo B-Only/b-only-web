@@ -2,9 +2,23 @@ import type { ReactNode } from 'react'
 import { BottomSheet } from '@/shared/ui'
 import type { PlaceCardsState } from '../hooks/usePlaceCards'
 import { PlaceCardCarousel } from './PlaceCardCarousel'
-import { RecordLinks } from './PlaceCardView'
+import { RecordLinks, WishRows } from './PlaceCardView'
 import { ShareSheet } from './ShareSheet'
 import { WishSheet } from './WishSheet'
+
+/** 카드마다 높이가 달라서, 화면 아래에서 카드 위까지의 높이를 재서 토스트 자리에 써요 (usePlaceCards) */
+const measureCardTop = (element: HTMLDivElement) => {
+  const root = document.documentElement.style
+  const observer = new ResizeObserver(() => {
+    const top = element.offsetHeight + parseFloat(getComputedStyle(element).bottom)
+    root.setProperty('--card-top', `${top}px`)
+  })
+  observer.observe(element)
+  return () => {
+    observer.disconnect()
+    root.removeProperty('--card-top')
+  }
+}
 
 /** 열린 장소 카드와, 카드에서 여는 시트들. 지도 홈과 검색 지도가 같이 써요 */
 export function PlaceCardLayer({
@@ -24,7 +38,10 @@ export function PlaceCardLayer({
   return (
     <>
       {cards.length > 0 && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
+        <div
+          ref={measureCardTop}
+          className="pointer-events-none absolute inset-x-0 bottom-(--bottom-tab-space,0px) z-20"
+        >
           {above && <div className="pointer-events-auto ml-auto w-fit pr-4">{above}</div>}
           <PlaceCardCarousel
             key={selection?.entries.map((e) => e.place.placeId).join()}
@@ -51,11 +68,16 @@ export function PlaceCardLayer({
           onClose={shareSheet.close}
         />
       )}
-      <BottomSheet open={rowsCard !== null} onClose={allRows.close} title={rowsCard?.place.name}>
-        {(rowsCard?.type === 'appointment' || rowsCard?.type === 'moment') && (
-          <RecordLinks rows={rowsCard.rows} onOpen={actions.onOpenRecord} />
-        )}
-      </BottomSheet>
+      {rowsCard && (
+        <BottomSheet open onClose={allRows.close} title={rowsCard.place.name} showClose>
+          <div className="divide-line divide-y">
+            {rowsCard.type === 'wish' && <WishRows rows={rowsCard.rows} onLike={actions.onLike} />}
+            {(rowsCard.type === 'appointment' || rowsCard.type === 'moment') && (
+              <RecordLinks rows={rowsCard.rows} onOpen={actions.onOpenRecord} />
+            )}
+          </div>
+        </BottomSheet>
+      )}
     </>
   )
 }
