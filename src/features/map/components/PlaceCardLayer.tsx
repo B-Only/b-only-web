@@ -3,6 +3,7 @@ import { BottomSheet } from '@/shared/ui'
 import type { PlaceCardsState } from '../hooks/usePlaceCards'
 import { PlaceCardCarousel } from './PlaceCardCarousel'
 import { RecordLinks } from './PlaceCardView'
+import { ShareSheet } from './ShareSheet'
 import { WishSheet } from './WishSheet'
 
 /** 열린 장소 카드와, 카드에서 여는 시트들. 지도 홈과 검색 지도가 같이 써요 */
@@ -14,9 +15,11 @@ export function PlaceCardLayer({
   /** 카드 바로 위 오른쪽에 둘 것 (검색 지도의 내 위치 버튼) */
   above?: ReactNode
 }) {
-  const { selection, cards, index, setIndex, actions, wishedPlaceIds, wishSheet, allRows } = state
+  const { selection, cards, index, setIndex, actions, wishedPlaceIds } = state
+  const { wishSheet, shareSheet, allRows } = state
   const rowsCard = allRows.card
   const wishCard = wishSheet.card
+  const shareCard = shareSheet.card
 
   return (
     <>
@@ -39,6 +42,13 @@ export function PlaceCardLayer({
           saving={wishSheet.saving}
           onSave={(groupIds, removed) => wishSheet.save(wishCard, groupIds, removed)}
           onClose={wishSheet.close}
+        />
+      )}
+      {shareCard && (
+        <ShareSheet
+          sending={shareSheet.sending}
+          onSend={(group) => shareSheet.send(shareCard, group)}
+          onClose={shareSheet.close}
         />
       )}
       <BottomSheet open={rowsCard !== null} onClose={allRows.close} title={rowsCard?.place.name}>

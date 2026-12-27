@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { cn } from '@/shared/lib/cn'
 import type { Place } from '@/shared/types'
-import { BottomSheet, Button, ErrorState, Skeleton } from '@/shared/ui'
+import { BottomSheet, Button, ErrorState } from '@/shared/ui'
 import { usePlaceGroups } from '../api/places'
 import type { PlaceGroup } from '../types'
 import { GroupAvatar } from './GroupAvatar'
+import { GroupRowsSkeleton } from './GroupRowsSkeleton'
 import { WishIcon } from './icons'
 
 /**
@@ -74,12 +75,7 @@ export function WishSheet({
       ) : isError ? (
         <ErrorState onRetry={() => refetch()} retrying={isFetching} />
       ) : (
-        [0, 1, 2, 3].map((i) => (
-          <div key={i} className="flex h-15 items-center gap-3">
-            <Skeleton className="size-10 rounded-full" />
-            <Skeleton className="h-4 w-32" />
-          </div>
-        ))
+        <GroupRowsSkeleton />
       )}
     </BottomSheet>
   )

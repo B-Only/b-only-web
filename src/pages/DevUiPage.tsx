@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
+import { useOpenSharedPlace } from '@/features/map'
 import { api } from '@/shared/api/client'
 import { queryKeys } from '@/shared/api/queryKeys'
 import {
@@ -13,7 +14,7 @@ import {
   dayjs,
 } from '@/shared/lib/date'
 import { failMessage, formatLikes, formatShortAddress, withNim } from '@/shared/lib/text'
-import type { Group } from '@/shared/types'
+import type { Group, Place } from '@/shared/types'
 import {
   BottomSheet,
   Button,
@@ -49,11 +50,30 @@ export default function DevUiPage() {
   }
 
   const today = dayjs()
+  const openSharedPlace = useOpenSharedPlace()
+  const sharePlace = async (placeId: number, cardType: 'WISH' | 'MOMENT' | 'NONE') => {
+    const { place } = await api.get<{ place: Place }>(`/places/${placeId}`)
+    openSharedPlace('g1', { place, cardType })
+  }
 
   return (
     <>
       <Header title="공통 컴포넌트" back />
       <div className="space-y-8 px-5 py-6">
+        <Section title="장소 공유 카드 누르기 (useOpenSharedPlace)">
+          <div className="flex flex-wrap gap-2">
+            <Button size="md" variant="outline" onClick={() => sharePlace(2, 'WISH')}>
+              위시 카드
+            </Button>
+            <Button size="md" variant="outline" onClick={() => sharePlace(2, 'MOMENT')}>
+              모먼트 카드
+            </Button>
+            <Button size="md" variant="outline" onClick={() => sharePlace(29, 'NONE')}>
+              폐업한 곳
+            </Button>
+          </div>
+        </Section>
+
         <Section title="Button">
           <div className="flex flex-wrap gap-2">
             <Button size="md">주 버튼</Button>

@@ -49,9 +49,8 @@ const place = (
 })
 
 const groupOf = (id: string) => {
-  const index = groups.findIndex((g) => g.id === id)
-  const { name, imageUrl, memberCount } = groups[index]
-  return { groupId: id, name, imageUrl, memberCount, lastMessageAt: ago(index * 5 + 1) }
+  const { name, imageUrl, memberCount, lastMessageAt } = groups.find((g) => g.id === id)!
+  return { groupId: id, name, imageUrl, memberCount, lastMessageAt }
 }
 
 let nextId = 100
@@ -297,6 +296,15 @@ export const mapHandlers = [
         }
       }),
     )
+  }),
+
+  // ⑨ 채팅방에 장소 공유. TODO(B): 채팅 가짜 API 가 생기면 메시지 목록에도 넣어 주세요
+  http.post(apiUrl('/groups/:groupId/messages'), async ({ params }) => {
+    await delay(800)
+    const group = groups.find((g) => g.id === params.groupId)
+    if (!group) return fail('GROUP4041', '모임을 찾을 수 없어요', 404)
+    group.lastMessageAt = dayjs().toISOString()
+    return ok(null)
   }),
 
   // ⑦ 위시 좋아요

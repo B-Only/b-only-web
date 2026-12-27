@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import type { Group, PlaceCardType } from '@/shared/types'
 import { toast } from '@/shared/ui'
 import {
   useGroups,
@@ -9,6 +10,7 @@ import {
   useSaveWishes,
   useToggleLike,
 } from '../api/places'
+import { useSharePlace } from '../api/share'
 import type { PlaceCardActions } from '../components/PlaceCardView'
 import { cardsAtSpot, cardsOf } from '../lib/cards'
 import { spotKey } from '../lib/pins'
@@ -23,6 +25,8 @@ export interface Selection {
   record?: PlaceRecord
   /** 검색처럼 다른 화면에서 장소를 눌러 들어오면 카드 1장만 (P-지도-06) */
   single?: boolean
+  /** single 일 때 보여줄 카드 종류. 그 카드가 없으면 남은 카드 중 첫 번째 */
+  cardType?: PlaceCardType
   index: number // 보고 있는 카드
 }
 
@@ -31,7 +35,8 @@ const NO_ENTRIES: PlaceEntry[] = []
 const recordId = (r: PlaceRecord) =>
   r.type === 'WISH' ? `w${r.wishId}` : r.type === 'MOMENT' ? r.momentId : r.appointmentId
 
-function cardsOfSelection({ entries, record, single }: Selection, filter: MapFilter): PlaceCard[] {
+function cardsOfSelection(selection: Selection, filter: MapFilter): PlaceCard[] {
+  const { entries, record, single, cardType } = selection
   if (record) {
     return entries.flatMap(({ place, records }) => {
       const latest = records.find((r) => recordId(r) === recordId(record))
@@ -39,10 +44,12 @@ function cardsOfSelection({ entries, record, single }: Selection, filter: MapFil
     })
   }
   const cards = cardsAtSpot(entries, filter)
-  return single ? cards.slice(0, 1) : cards
+  if (!single) return cards
+  const card = cards.find((c) => c.type === cardType) ?? cards[0]
+  return card ? [card] : []
 }
 
-// TODO: 지도-08(A), 약속-01 · 02(B) 화면이 생기면 연결해요
+// TODO: 약속-01 · 02(B) 화면이 생기면 연결해요
 const notReady = () => toast('아직 준비 중인 기능이에요')
 
 /**
@@ -56,9 +63,11 @@ export function usePlaceCards(filter: MapFilter, initial: Selection | null = nul
   const like = useToggleLike()
   const saveWishes = useSaveWishes()
   const restoreWish = useRestoreWish()
+  const sharePlace = useSharePlace()
 
   const [selection, setSelection] = useState(initial)
   const [wishCard, setWishCard] = useState<PlaceCard | null>(null)
+  const [shareCard, setShareCard] = useState<PlaceCard | null>(null)
   const [allRowsOf, setAllRowsOf] = useState<PlaceCard | null>(null)
 
   const entries = usePlaceEntries(selection?.entries ?? NO_ENTRIES)
@@ -82,18 +91,20 @@ export function usePlaceCards(filter: MapFilter, initial: Selection | null = nul
   )
 
   // 토스트가 시트나 카드를 가리지 않게 그 위에 띄워요. 화면을 나가면 원래 위치로
-  const hasCard = current !== undefined
+  const toastBottom = shareCard ? 'calc(100% - 172px)' : current ? '20rem' : '10rem'
   useEffect(() => {
     const root = document.documentElement.style
-    root.setProperty('--toast-bottom', hasCard ? '20rem' : '10rem')
+    root.setProperty('--toast-bottom', toastBottom)
     return () => void root.removeProperty('--toast-bottom')
-  }, [hasCard])
+  }, [toastBottom])
+
+  /** 모임이 있어야 할 수 있는 일. 없으면 안내만 해요 */
+  const withGroup = (action: (card: PlaceCard) => void) => (card: PlaceCard) => {
+    if (groups.data?.length === 0) toast('먼저 모임을 만들거나 초대 코드로 들어가 주세요')
+    else action(card)
+  }
 
   // ── 위시에 저장 (위시-01) ──
-  const openWishSheet = (card: PlaceCard) => {
-    if (groups.data?.length === 0) toast('먼저 모임을 만들거나 초대 코드로 들어가 주세요')
-    else setWishCard(card)
-  }
 
   /** 저장한 뒤 카드를 맞춰요. 보던 카드는 그대로, 없어졌으면 다음(없으면 이전) 카드, 남은 게 없으면 닫아요 */
   const updateCards = (card: PlaceCard, records: PlaceRecord[]) => {
@@ -140,8 +151,8 @@ export function usePlaceCards(filter: MapFilter, initial: Selection | null = nul
 
   const actions: PlaceCardActions = {
     onClose: close,
-    onWish: openWishSheet,
-    onShare: notReady,
+    onWish: withGroup(setWishCard),
+    onShare: withGroup(setShareCard),
     onLike: (wish) => like.mutate(wish),
     onMakeAppointment: notReady,
     onOpenRecord: (record) =>
@@ -167,6 +178,14 @@ export function usePlaceCards(filter: MapFilter, initial: Selection | null = nul
       saving: saveWishes.isPending,
       save: saveWish,
       close: () => setWishCard(null),
+    },
+    shareSheet: {
+      card: shareCard,
+      sending: sharePlace.isPending,
+      // 실패하면 시트와 고른 채팅방을 그대로 둬서 다시 보낼 수 있어요 (1-7-7b)
+      send: (card: PlaceCard, group: Group) =>
+        sharePlace.mutate({ card, group }, { onSuccess: () => setShareCard(null) }),
+      close: () => setShareCard(null),
     },
     allRows: { card: allRowsOf, close: () => setAllRowsOf(null) },
   }

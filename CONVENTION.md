@@ -419,7 +419,7 @@ fix: 토스트 문구 마침표 제거
 |---|---|---|
 | 장소 카드 [약속 잡기] → 기간 고르기 시트 | B → A | `openAppointmentSheet({ placeId, groupId })` |
 | 약속 확정 → 지도 핀이 약속 핀으로 | B → A | 확정 후 `queryKeys.places(groupId)` 새로고침 |
-| 장소 공유 (지도-08) → 채팅 장소 카드 | A → B | `ChatMessage`의 `PLACE` 타입 |
+| 장소 공유 (지도-08) → 채팅 장소 카드 | A → B | `ChatMessage`의 `PLACE` 타입. 공유 카드를 누르면 `useOpenSharedPlace()` (`@/features/map`) |
 | 모먼트 공유 (모먼트-05) → 채팅 | C → B | `ChatMessage`의 `MOMENT` 타입 |
 | 로그인 정보, 현재 모임 | C → 전원 | `useAuthStore`, `useGroupStore` |
 | 사진 크롭·업로드 | C → B | `ImageCropper` props |

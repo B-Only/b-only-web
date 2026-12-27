@@ -22,7 +22,7 @@ import { toLists } from '@/features/map/lib/lists'
 import { emptyFilterMessage } from '@/features/map/lib/messages'
 import { toPinSpots } from '@/features/map/lib/pins'
 import { useLastViewStore, useMapFilterStore, type MapFilter } from '@/features/map/store'
-import type { PlaceEntry, PlaceRecord } from '@/features/map/types'
+import type { MapPageState, PlaceEntry, PlaceRecord } from '@/features/map/types'
 import type { Place } from '@/shared/types'
 import { toast, type SheetSnap } from '@/shared/ui'
 
@@ -36,11 +36,6 @@ const focusOnPlace = ({ lat, lng }: Place): MapFocus => ({
   offsetY: 90,
 })
 
-/** 다른 화면에서 장소를 골라 올 때 : navigate('/map', { state: { openPlace: entry } }) */
-export interface MapPageState {
-  openPlace?: PlaceEntry
-}
-
 /**
  * 지도 홈 (지도-01 ~ 05)
  * 핀 · 카드 · 정렬 규칙은 features/map/lib 에 있고, 여기서는 화면을 이어 붙여요.
@@ -48,7 +43,7 @@ export interface MapPageState {
 export default function MapPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const openPlace = (location.state as MapPageState | null)?.openPlace
+  const { openPlace, cardType } = (location.state ?? {}) as MapPageState
 
   // ── 데이터 ──
   const [view, setView] = useState<MapViewState | null>(null)
@@ -59,7 +54,7 @@ export default function MapPage() {
   const nearby = useNearbyPlaces(view?.bounds ?? null, showNearby)
   const cards = usePlaceCards(
     filter,
-    openPlace ? { entries: [openPlace], single: true, index: 0 } : null,
+    openPlace ? { entries: [openPlace], single: true, cardType, index: 0 } : null,
   )
 
   const savedEntries = saved.data ?? NO_ENTRIES
