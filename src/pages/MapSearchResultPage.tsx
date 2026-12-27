@@ -72,14 +72,14 @@ function SearchResultMap({ query }: { query: string }) {
 
   if (isError || entries?.length === 0) {
     return (
-      <div className="flex h-full flex-col px-4 pt-4">
+      <div className="flex h-full flex-col px-6 pt-4">
         {bar}
         <div className="pt-16">
           {isError ? (
             <ErrorState onRetry={() => search.refetch()} retrying={search.isFetching} />
           ) : (
             <EmptyState
-              icon={<NoResultArt className="size-14" />}
+              icon={<NoResultArt className="size-24" />}
               title="검색 결과가 없어요"
               description="다른 이름이나 동네로 검색해 보세요"
             />
@@ -110,7 +110,7 @@ function SearchResultMap({ query }: { query: string }) {
         {my.position && <MyLocationMarker position={my.position} />}
       </MapView>
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center gap-4 px-4 pt-4 *:pointer-events-auto">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center gap-4 px-6 pt-4 *:pointer-events-auto">
         {bar}
         {showLoading && (
           <p
@@ -123,7 +123,7 @@ function SearchResultMap({ query }: { query: string }) {
       </div>
 
       {cards.cards.length === 0 && (
-        <div className="absolute right-4 bottom-8">{myLocationButton}</div>
+        <div className="absolute right-8 bottom-8">{myLocationButton}</div>
       )}
       <PlaceCardLayer state={cards} above={myLocationButton} />
       {my.offSheetOpen && <LocationOffSheet onClose={my.closeOffSheet} />}

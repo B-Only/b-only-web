@@ -16,7 +16,7 @@ export function Placeholder({
     <>
       <Header title={title} back={back} />
       <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-24 text-center">
-        <p className="text-title-2">{title}</p>
+        <p className="text-title-3">{title}</p>
         <p className="text-body-2 text-gray-500">담당: {owner}</p>
         <p className="text-caption text-gray-400">{features}</p>
       </div>

@@ -49,7 +49,7 @@ export function WishSheet({
           : '담을 모임 위시를 골라 주세요'
       }
       showClose
-      maxHeight="calc(100% - 180px)"
+      maxHeight="calc(100% - 160px)"
       footer={
         <Button fullWidth disabled={!groups} aria-busy={saving || undefined} onClick={complete}>
           {saving ? '저장 중' : '완료'}
@@ -107,10 +107,10 @@ function GroupRow({
       >
         <GroupAvatar name={group.name} imageUrl={group.imageUrl} />
         <span className="min-w-0 flex-1">
-          <span className="text-body-1 block truncate font-medium">{group.name}</span>
+          <span className="text-body-2 block truncate font-bold">{group.name}</span>
           {note && <span className="text-caption block text-gray-500">{note}</span>}
         </span>
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gray-100">
+        <span className="text-pin-wish flex size-7 shrink-0 items-center justify-center rounded-full bg-gray-100">
           <WishIcon filled={checked} className="size-4" />
         </span>
       </button>

@@ -180,7 +180,7 @@ export default function MapPage() {
       {/* 카드를 닫으면 목록에서 들어왔을 때는 펼쳐진 목록이, 핀으로 들어왔을 때는 접힌 시트가 다시 보여요 */}
       {cards.cards.length === 0 && (
         <>
-          <div className="absolute right-4" style={{ bottom: LIST_SHEET_HEIGHT + 16 }}>
+          <div className="absolute right-8" style={{ bottom: LIST_SHEET_HEIGHT + 16 }}>
             <MyLocationButton loading={my.locating} onClick={my.goToMyPosition} />
           </div>
           <MapListSheet

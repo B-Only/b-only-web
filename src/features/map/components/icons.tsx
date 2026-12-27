@@ -1,5 +1,6 @@
 import type { ReactNode, SVGProps } from 'react'
 import type { PlaceCardType, PlaceCategory } from '@/shared/types'
+import { BlueGradient, CrossBadge } from '@/shared/ui/icons'
 
 /**
  * 지도 화면 아이콘. 피그마 MVP 와이어프레임에서 SVG로 복사한 원본이에요.
@@ -36,12 +37,18 @@ export const SearchIcon = (p: IconProps) => (
   </Line>
 )
 
-/** 안 읽은 알림이 있으면 빨간 점이 붙어요 */
+/** 안 읽은 알림이 있으면 파란 점이 붙어요 */
 export const BellIcon = ({ hasUnread, ...p }: IconProps & { hasUnread?: boolean }) =>
   hasUnread ? (
     <Line viewBox="357 26 24 24" strokeWidth="1.8" {...p}>
       <path d="M376 37V38.756C376 39.5516 376.317 40.3145 376.879 40.877L377.482 41.48C377.729 41.7275 377.897 42.0426 377.965 42.3856C378.033 42.7285 377.998 43.0839 377.865 43.4069C377.731 43.73 377.504 44.0062 377.214 44.2007C376.923 44.3952 376.582 44.4994 376.232 44.5H361.768C361.418 44.4999 361.077 44.396 360.786 44.2015C360.495 44.0071 360.268 43.7308 360.134 43.4075C360.001 43.0843 359.966 42.7287 360.034 42.3856C360.102 42.0425 360.271 41.7273 360.518 41.48L361.12 40.877C361.399 40.5986 361.62 40.268 361.771 39.904C361.922 39.5401 362 39.15 362 38.756V36C362 34.1435 362.738 32.363 364.051 31.0503C365.363 29.7375 367.144 29 369 29M372.5 44.5C372.5 44.9596 372.41 45.4148 372.234 45.8394C372.058 46.264 371.8 46.6499 371.475 46.9749C371.15 47.2999 370.764 47.5577 370.34 47.7336C369.915 47.9095 369.46 48 369 48C368.541 48 368.086 47.9095 367.661 47.7336C367.236 47.5577 366.85 47.2999 366.525 46.9749C366.2 46.6499 365.943 46.264 365.767 45.8394C365.591 45.4148 365.5 44.9596 365.5 44.5" />
-      <circle cx="375" cy="31" r="3" fill="var(--color-danger)" stroke="var(--color-danger)" />
+      <circle
+        cx="375"
+        cy="31"
+        r="3"
+        fill="var(--color-blue-normal)"
+        stroke="var(--color-blue-normal)"
+      />
     </Line>
   ) : (
     <Line viewBox="30 26 24 24" strokeWidth="1.8" {...p}>
@@ -286,37 +293,17 @@ export function SearchRowIcon({ kind, ...p }: IconProps & { kind: PlaceCardType 
   )
 }
 
-// ─── 빈 화면 · 안내 그림 (예외 상황 아이콘) : 색까지 원본 그대로, 화면에서는 56px ───
+// ─── 빈 화면 · 안내 그림 (디자인시스템 예외상황 컴포넌트) : 색까지 원본 그대로, 화면에서는 96px ───
 
-/** 위에서 아래로 옅어지는 회색 */
-const GrayGradient = ({
-  id,
-  y1,
-  y2,
-  from = '#F5F5F5',
-  to = '#B8B8B8',
-}: {
-  id: string
-  y1: number
-  y2: number
-  from?: string
-  to?: string
-}) => (
-  <linearGradient id={id} x1="0" y1={y1} x2="0" y2={y2} gradientUnits="userSpaceOnUse">
-    <stop stopColor={from} />
-    <stop offset="1" stopColor={to} />
-  </linearGradient>
-)
-
-/** 위시 없음 (1-2) */
+/** 위시 없음 · 모임 없음 (1-2) */
 export const NoWishArt = (p: IconProps) => (
   <svg viewBox="332 32 96 96" aria-hidden {...p}>
-    <path d="M348 62L368 56V104L348 110V62Z" fill="#DBDBDB" />
-    <path d="M368 56L392 62V110L368 104V56Z" fill="#F5F5F5" />
-    <path d="M392 62L412 56V104L392 110V62Z" fill="#B8B8B8" />
+    <path d="M348 62L368 56V104L348 110V62Z" fill="#B5C1FA" />
+    <path d="M368 56L392 62V110L368 104V56Z" fill="#D9E0FE" />
+    <path d="M392 62L412 56V104L392 110V62Z" fill="#8BA0FE" />
     <path
       d="M386 86C382 80 376 74 376 66C376 60 380.5 55 386 55C391.5 55 396 60 396 66C396 74 390 80 386 86Z"
-      fill="#5C5C5C"
+      fill="var(--color-blue-normal)"
     />
     <circle cx="386" cy="66" r="4" fill="white" />
   </svg>
@@ -324,35 +311,31 @@ export const NoWishArt = (p: IconProps) => (
 /** 약속 없음 (1-3) */
 export const NoAppointmentArt = (p: IconProps) => (
   <svg viewBox="476 173 96 96" aria-hidden {...p}>
-    <GrayGradient id="no-appointment" y1={197} y2={213} from="#B8B8B8" to="#999999" />
-    <rect
-      x="495"
-      y="198"
-      width="58"
-      height="50"
-      rx="9"
-      fill="#F5F5F5"
-      strokeWidth="2"
-      stroke="#DBDBDB"
-    />
-    <path
-      d="M494 207C494 201.477 498.477 197 504 197H544C549.523 197 554 201.477 554 207V213H494V207Z"
-      fill="url(#no-appointment)"
-    />
-    <rect x="508" y="190" width="5" height="13" rx="2.5" fill="#5C5C5C" />
-    <rect x="535" y="190" width="5" height="13" rx="2.5" fill="#5C5C5C" />
-    <path
-      d="M517 222L531 236M531 222L517 236"
-      strokeWidth="5"
-      strokeLinecap="round"
-      stroke="#999999"
-    />
+    <BlueGradient id="no-appointment" y1={197} y2={213} />
+    <g stroke="var(--color-blue-normal)" strokeWidth="5" strokeLinecap="round">
+      <rect
+        x="495"
+        y="198"
+        width="58"
+        height="50"
+        rx="9"
+        fill="#F3F3F3"
+        strokeWidth="2"
+        stroke="#C1C1C1"
+      />
+      <path
+        d="M494 207C494 201.477 498.477 197 504 197H544C549.523 197 554 201.477 554 207V213H494V207Z"
+        fill="url(#no-appointment)"
+        stroke="none"
+      />
+      <path d="M510.5 192.5V200.5M537.5 192.5V200.5M517 222L531 236M531 222L517 236" />
+    </g>
   </svg>
 )
 /** 모먼트 없음 (1-4) */
 export const NoMomentArt = (p: IconProps) => (
   <svg viewBox="620 32 96 96" aria-hidden {...p}>
-    <GrayGradient id="no-moment" y1={77} y2={91} from="#B8B8B8" to="#999999" />
+    <BlueGradient id="no-moment" y1={77} y2={94} />
     <rect
       x="640"
       y="62"
@@ -360,28 +343,29 @@ export const NoMomentArt = (p: IconProps) => (
       height="40"
       rx="6"
       transform="rotate(-8 640 62)"
-      fill="#DBDBDB"
+      fill="#C9C9D5"
     />
     <rect
-      x="649"
-      y="61"
-      width="46"
-      height="38"
-      rx="5"
+      x="649.5"
+      y="61.5"
+      width="45"
+      height="37"
+      rx="4.5"
       fill="white"
-      strokeWidth="2"
-      stroke="#B8B8B8"
+      strokeWidth="3"
+      stroke="#A6A8C1"
     />
-    <rect x="653" y="65" width="38" height="26" rx="3" fill="#F5F5F5" />
+    <rect x="653" y="65" width="38" height="26" rx="3" fill="#E6ECFE" />
     <path d="M653 91L665 77L672 84L678 79L691 91H653Z" fill="url(#no-moment)" />
-    <circle cx="682.5" cy="72.5" r="3.5" fill="#5C5C5C" />
+    <circle cx="682.5" cy="72.5" r="3.5" fill="var(--color-blue-normal)" />
+    <CrossBadge cx={693} cy={97} />
   </svg>
 )
 /** 검색 결과 없음 (1-12-2) */
 export const NoResultArt = (p: IconProps) => (
   <svg viewBox="44 173 96 96" aria-hidden {...p}>
-    <GrayGradient id="no-result" y1={189} y2={235} to="#999999" />
-    <path d="M102 229L118 245" strokeWidth="10" strokeLinecap="round" stroke="#5C5C5C" />
+    <BlueGradient id="no-result" x1={69} y1={196} x2={101} y2={228} />
+    <path d="M102 229L118 245" strokeWidth="10" strokeLinecap="round" stroke="#7F9AFF" />
     <circle cx="85" cy="212" r="23" fill="url(#no-result)" />
     <circle cx="85" cy="212" r="14" fill="#FAFAFA" />
   </svg>
@@ -389,24 +373,26 @@ export const NoResultArt = (p: IconProps) => (
 /** 알림 없음 (1-11) */
 export const NoNotificationArt = (p: IconProps) => (
   <svg viewBox="188 173 96 96" aria-hidden {...p}>
-    <GrayGradient id="no-notification" y1={191} y2={233} />
-    <circle cx="236" cy="191" r="4" fill="#B8B8B8" />
+    <BlueGradient id="no-notification" y1={190} y2={233} />
+    <circle cx="236" cy="191" r="4" fill="#EBE8FF" />
     <path
       d="M236 191C224 191 218 200 218 211V225L212 233H260L254 225V211C254 200 248 191 236 191Z"
       fill="url(#no-notification)"
     />
-    <ellipse cx="236" cy="236" rx="6" ry="5" fill="#5C5C5C" />
+    <ellipse cx="236" cy="236" rx="6" ry="5" fill="#7F9AFF" />
+    <CrossBadge cx={253} cy={199} />
   </svg>
 )
 /** 위치 권한 꺼짐 (P-예외-07) */
 export const LocationOffArt = (p: IconProps) => (
-  <svg viewBox="636 186 64 72" aria-hidden {...p}>
-    <GrayGradient id="location-off" y1={190} y2={253} to="#999999" />
-    <ellipse cx="668" cy="254" rx="14" ry="3" fill="#DBDBDB" />
+  <svg viewBox="620 173 96 96" aria-hidden {...p}>
+    <BlueGradient id="location-off" y1={190} y2={253} />
+    <ellipse cx="668" cy="254" rx="14" ry="3" fill="#3B56C6" />
     <path
       d="M668 253C662 243 646 229 646 213C646 200 656 190 668 190C680 190 690 200 690 213C690 229 674 243 668 253Z"
       fill="url(#location-off)"
     />
     <circle cx="668" cy="213" r="9" fill="white" />
+    <CrossBadge cx={690} cy={194} />
   </svg>
 )

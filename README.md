@@ -31,7 +31,7 @@ React 19 · Vite · TypeScript (strict) · Tailwind CSS v4 · React Router · Ta
 
 npm · Node 24 · Prettier · oxlint · GitHub Actions(CI: lint, format, build) · CodeRabbit(PR 자동 리뷰)
 
-> 화면 375 × 812 · 폰트 Pretendard (피그마 "디자인 최종"). 색 값은 임시예요. 디자인 최종본이 나오면 `src/shared/styles/index.css` 한 곳만 바꿔요.
+> 화면 375 × 812 · 폰트 Pretendard (피그마 "디자인 최종"). 색 · 글꼴 · 둥글기는 `src/shared/styles/index.css` 한 곳에서 관리해요.
 
 ## 폴더
 
@@ -60,7 +60,7 @@ src/
 - `shared/ui`: Button, Spinner, Skeleton, toast/Toaster, BottomSheet(모달·지도용 2단계), Modal, ConfirmDialog, Header, BottomTab, EmptyState, ErrorState, Overlay(시트·모달 고정 레이어)
 - `shared/lib`: 날짜 · 글자 표기(UX 라이팅 가이드), 토큰 저장소, `cn`, `useDelayedFlag`, `useOnline`
 - `shared/types`: User, Group, Place, Appointment, ChatMessage (백엔드 명세 나오면 수정)
-- `shared/styles`: 디자인 토큰 (피그마 디자인시스템 구조, 색 값은 임시)
+- `shared/styles`: 디자인 토큰 (피그마 디자인시스템)
 - 스토어: `useAuthStore`, `useGroupStore`, `useMapFilterStore`
 - 라우트와 레이아웃, 각 화면 자리(Placeholder)
 - MSW 가짜 API 예시 (`GET /api/me`, `GET /api/groups`)

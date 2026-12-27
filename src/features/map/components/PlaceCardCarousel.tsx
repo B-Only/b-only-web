@@ -51,15 +51,12 @@ export function PlaceCardCarousel({
     <ul
       ref={ref}
       onScroll={many ? onScroll : undefined}
-      className="pointer-events-none relative flex snap-x snap-mandatory [scrollbar-width:none] items-end gap-2 overflow-x-auto px-3 pt-4 pb-3"
+      className="pointer-events-none relative flex snap-x snap-mandatory [scrollbar-width:none] items-end gap-2.5 overflow-x-auto px-8 pt-4 pb-3"
     >
       {cards.map((card, i) => (
         <li
           key={`${card.place.placeId}-${card.type}`}
-          className={cn(
-            'pointer-events-auto shrink-0 snap-center',
-            many ? 'w-[calc(100%-1.5rem)]' : 'w-full',
-          )}
+          className="pointer-events-auto w-full shrink-0 snap-center"
         >
           <PlaceCardView
             card={card}
@@ -83,7 +80,7 @@ export function PlaceCardCarousel({
                       <span
                         className={cn(
                           'h-1.5 rounded-full',
-                          dot === i ? 'w-4 bg-gray-800' : 'w-1.5 bg-gray-300',
+                          dot === i ? 'w-4.5 bg-gray-800' : 'w-1.5 bg-gray-300',
                         )}
                       />
                     </button>

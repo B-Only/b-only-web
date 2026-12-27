@@ -37,9 +37,7 @@ export function Header({ title, back, onBack, right, align = 'center' }: HeaderP
           </button>
         )}
       </div>
-      <h1
-        className={cn('text-body-1 flex-1 truncate font-semibold', isLeft ? 'px-1' : 'text-center')}
-      >
+      <h1 className={cn('text-body-1 flex-1 truncate font-bold', isLeft ? 'px-1' : 'text-center')}>
         {title}
       </h1>
       <div className={cn('flex justify-end', !isLeft && 'w-12')}>{right}</div>

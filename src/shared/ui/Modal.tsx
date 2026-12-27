@@ -31,7 +31,7 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
           aria-label={title}
           className="rounded-card bg-bg shadow-card relative w-full max-w-sm p-5"
         >
-          {title && <h2 className="text-title-2 mb-2">{title}</h2>}
+          {title && <h2 className="text-title-3 mb-2">{title}</h2>}
           {children && <div className="text-body-2 text-gray-600">{children}</div>}
           {footer && <div className="mt-5 flex gap-2">{footer}</div>}
         </div>

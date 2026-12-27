@@ -61,11 +61,11 @@ const PIN_COLOR: Record<PlaceCardType, string> = {
   wish: 'bg-pin-wish text-gray-900',
   appointment: 'bg-pin-appointment text-gray-900',
   moment: 'bg-pin-moment text-gray-900',
-  none: 'bg-gray-200 text-gray-800',
+  none: 'bg-[#e3e2e8] text-[#3c3c3e]',
 }
 const VARIANT_COLOR: Record<NonNullable<Pin['variant']>, string> = {
   today: 'bg-pin-today text-gray-900',
-  locked: 'bg-gray-200 text-gray-700',
+  locked: 'bg-[#e2e2e2] text-[#555555]',
 }
 
 function PinShape({
@@ -82,9 +82,9 @@ function PinShape({
   className?: string
 }) {
   const color = place.isClosed
-    ? 'bg-gray-300 text-gray-500' // 폐업 (P-지도-08)
+    ? 'bg-line text-gray-500' // 폐업 (P-지도-08)
     : selected && kind === 'none'
-      ? 'bg-gray-800 text-white'
+      ? 'bg-[#3c3c3e] text-white'
       : variant
         ? VARIANT_COLOR[variant]
         : PIN_COLOR[kind]
@@ -111,13 +111,19 @@ function PinShape({
       {hasDot && (
         <span
           className={cn(
-            'absolute rounded-full bg-gray-900',
-            selected ? '-top-0.5 -right-0.5 size-2' : '-top-0.5 -right-0.5 size-1.5',
+            'absolute rounded-full',
+            place.isClosed ? 'bg-gray-500' : 'bg-gray-800',
+            selected ? '-top-1 -right-1 size-2.5' : '-top-0.5 -right-0.5 size-1.5',
           )}
         />
       )}
       {showName && (
-        <span className="text-caption-2 absolute top-full mt-1 font-semibold whitespace-nowrap text-gray-900 [text-shadow:0_0_3px_#fff,0_0_3px_#fff]">
+        <span
+          className={cn(
+            selected ? 'text-caption' : 'text-caption-2',
+            'absolute top-full mt-1 font-bold whitespace-nowrap text-gray-900 [text-shadow:0_0_3px_#fff,0_0_3px_#fff]',
+          )}
+        >
           {place.name}
         </span>
       )}

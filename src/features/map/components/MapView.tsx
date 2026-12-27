@@ -195,7 +195,7 @@ function MapFailed() {
     <MapMessage>
       {/* 구글 지도 스크립트는 한 번 실패하면 다시 불러올 수 없어서 새로고침으로 다시 시도해요 */}
       <ErrorState
-        icon={<OfflineArt className="size-14" />}
+        icon={<OfflineArt className="size-24" />}
         title="지도를 불러오지 못했어요"
         onRetry={() => window.location.reload()}
       />

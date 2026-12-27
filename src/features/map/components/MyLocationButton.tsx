@@ -9,7 +9,7 @@ export function MyLocationButton({ loading, onClick }: { loading?: boolean; onCl
       aria-label="내 위치"
       disabled={loading}
       onClick={onClick}
-      className="bg-bg shadow-float flex size-11 items-center justify-center rounded-full text-gray-800 disabled:text-gray-400"
+      className="bg-bg shadow-float relative flex size-10 items-center justify-center rounded-full text-gray-800 after:absolute after:-inset-1 disabled:text-gray-400"
     >
       {loading ? <Spinner /> : <MyLocationIcon className="size-6" />}
     </button>

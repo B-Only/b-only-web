@@ -16,11 +16,11 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
-      {icon && <div className="mb-3">{icon}</div>}
-      <p className="text-body-1 font-semibold text-gray-800">{title}</p>
+    <div className="flex flex-col items-center justify-center gap-1 px-6 py-16 text-center">
+      {icon && <div className="mb-1">{icon}</div>}
+      <p className="text-body-1 font-bold text-gray-900">{title}</p>
       {description && (
-        <p className="text-body-2 whitespace-pre-line text-gray-500">{description}</p>
+        <p className="text-caption whitespace-pre-line text-gray-700">{description}</p>
       )}
       {action && <div className="mt-3">{action}</div>}
     </div>
@@ -32,7 +32,7 @@ export function EmptyState({
  * 인터넷이 끊겨 있으면 문구와 그림이 연결 안내로 바뀌어요 (P-예외-09).
  */
 export function ErrorState({
-  icon = <LoadErrorArt className="size-14" />,
+  icon = <LoadErrorArt className="size-24" />,
   title = '불러오지 못했어요',
   description = '잠시 후 다시 시도해 주세요',
   onRetry,
@@ -48,17 +48,24 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center"
+      className="flex flex-col items-center justify-center gap-1 px-6 py-16 text-center"
     >
-      <div className="mb-3">{online ? icon : <OfflineArt className="size-14" />}</div>
-      <p className="text-body-1 font-semibold text-gray-800">
+      <div className="mb-1">{online ? icon : <OfflineArt className="size-24" />}</div>
+      <p className="text-body-1 font-bold text-gray-900">
         {online ? title : '인터넷 연결을 확인해 주세요'}
       </p>
-      <p className="text-body-2 text-gray-500">
+      <p className="text-caption text-gray-700">
         {online ? description : '연결되면 다시 시도할 수 있어요'}
       </p>
       {onRetry && (
-        <Button variant="outline" size="md" className="mt-3" loading={retrying} onClick={onRetry}>
+        <Button
+          variant="outline"
+          size="md"
+          pill
+          className="mt-4"
+          loading={retrying}
+          onClick={onRetry}
+        >
           다시 시도
         </Button>
       )}
