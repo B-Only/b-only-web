@@ -21,11 +21,11 @@ export function WishSheet({
   place: Place
   saving: boolean
   /** 담을 모임 전체와, 그중 이번에 뺀 모임 */
-  onSave: (groupIds: string[], removed: PlaceGroup[]) => void
+  onSave: (groupIds: number[], removed: PlaceGroup[]) => void
   onClose: () => void
 }) {
   const { data: groups, isError, isFetching, refetch } = usePlaceGroups(place.placeId)
-  const [changes, setChanges] = useState<Record<string, boolean>>({}) // 누른 모임만 담아 둬요
+  const [changes, setChanges] = useState<Record<number, boolean>>({}) // 누른 모임만 담아 둬요
 
   const isChecked = (g: PlaceGroup) => changes[g.groupId] ?? g.hasWish
 
@@ -44,7 +44,7 @@ export function WishSheet({
       onClose={saving ? undefined : onClose}
       title={place.name}
       description={
-        place.isClosed
+        place.status === 'CLOSED'
           ? '폐업한 장소라 이미 담은 모임에서 빼기만 할 수 있어요'
           : '담을 모임 위시를 골라 주세요'
       }
@@ -64,7 +64,7 @@ export function WishSheet({
               group={g}
               checked={isChecked(g)}
               // 약속 잡힌 모임과, 폐업한 곳을 안 담은 모임은 새로 담을 수 없어요
-              blocked={!g.hasWish && (g.hasAppointmentHere || place.isClosed)}
+              blocked={!g.hasWish && (g.hasPlanHere || place.status === 'CLOSED')}
               saving={saving}
               onToggle={() =>
                 setChanges((now) => ({ ...now, [g.groupId]: !(now[g.groupId] ?? g.hasWish) }))
@@ -94,7 +94,7 @@ function GroupRow({
   saving: boolean
   onToggle: () => void
 }) {
-  const note = group.hasAppointmentHere ? '약속 잡힌 곳' : group.hasVisited ? '다녀온 곳' : null
+  const note = group.hasPlanHere ? '약속 잡힌 곳' : group.hasVisited ? '다녀온 곳' : null
 
   return (
     <li>

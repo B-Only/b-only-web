@@ -51,9 +51,9 @@ export default function DevUiPage() {
 
   const today = dayjs()
   const openSharedPlace = useOpenSharedPlace()
-  const sharePlace = async (placeId: number, cardType: 'WISH' | 'MOMENT' | 'NONE') => {
+  const sharePlace = async (placeId: number, cardType: 'WISH' | 'MOMENT' | 'BASIC') => {
     const { place } = await api.get<{ place: Place }>(`/places/${placeId}`)
-    openSharedPlace('g1', { place, cardType })
+    openSharedPlace(1, { place, cardType })
   }
 
   return (
@@ -68,7 +68,7 @@ export default function DevUiPage() {
             <Button size="md" variant="outline" onClick={() => sharePlace(2, 'MOMENT')}>
               모먼트 카드
             </Button>
-            <Button size="md" variant="outline" onClick={() => sharePlace(29, 'NONE')}>
+            <Button size="md" variant="outline" onClick={() => sharePlace(29, 'BASIC')}>
               폐업한 곳
             </Button>
           </div>
@@ -123,7 +123,7 @@ export default function DevUiPage() {
           ) : (
             <ul className="divide-line rounded-card border-line divide-y border">
               {groups.data.map((g) => (
-                <li key={g.id} className="text-body-2 flex justify-between px-4 py-3">
+                <li key={g.groupId} className="text-body-2 flex justify-between px-4 py-3">
                   <span>{g.name}</span>
                   <span className="text-gray-500">{g.memberCount}명</span>
                 </li>

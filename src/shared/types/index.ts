@@ -1,10 +1,11 @@
 /**
  * 여러 파트가 같이 쓰는 타입이에요. 한 곳에만 둬요.
- * 지금은 기능명세서 기준 초안이에요. 백엔드 API 명세가 나오면 필드 이름을 맞춰 고쳐요.
+ * 이름과 상태 값은 노션 'Be ↔ Fe 전달 사항'에 맞췄어요. 나머지는 초안이라 백엔드 API 명세가 나오면 고쳐요.
+ * 상태 값은 영어 대문자 + 밑줄, ID 는 숫자이고 이름은 대상 + Id 예요 (userId, planId).
  */
 
 export interface User {
-  id: string
+  userId: number
   name: string // 1~10자 (가입-04)
   statusMessage?: string // 30자
   profileImageUrl: string | null
@@ -12,7 +13,7 @@ export interface User {
 }
 
 export interface Group {
-  id: string // 모임 = 채팅방
+  groupId: number // 모임 = 채팅방
   name: string // 1~20자 (모임-01)
   imageUrl: string | null
   memberCount: number
@@ -20,14 +21,20 @@ export interface Group {
 }
 
 /** 장소 카드 종류 (지도-04) */
-export type PlaceCardType = 'wish' | 'appointment' | 'moment' | 'none'
+export type PlaceCardType = 'wish' | 'plan' | 'moment' | 'basic' // basic = 저장 안 한 장소
+
+/** 채팅방에 공유한 장소 카드 종류 (지도-08). WISH · PLAN · MOMENT · BASIC */
+export type ShareCardType = Uppercase<PlaceCardType>
 
 /**
  * 장소 업종 (P-지도-02 · 03)
- * FOOD 음식점 · CAFE 카페 · CULTURE 문화시설 → 장소 칩 필터와 일반 핀
+ * RESTAURANT 음식점 · CAFE 카페 · CULTURE 문화시설 → 장소 칩 필터와 일반 핀
  * PLAY 놀거리 · ETC 기타 → 검색으로만 찾고, 저장했으면 장소 필터를 끈 상태에서만 보임
  */
-export type PlaceCategory = 'FOOD' | 'CAFE' | 'CULTURE' | 'PLAY' | 'ETC'
+export type PlaceCategory = 'RESTAURANT' | 'CAFE' | 'CULTURE' | 'PLAY' | 'ETC'
+
+/** 영업 상태 : 영업 중 · 폐업 · 확인 불가. 확인 불가는 영업 중과 똑같이 보여줘요 (백엔드 확인 중) */
+export type PlaceStatus = 'OPEN' | 'CLOSED' | 'UNKNOWN'
 
 /**
  * 장소. 백엔드에 제안한 모양이에요 (확정 전).
@@ -42,27 +49,27 @@ export interface Place {
   address: string // 도로명 주소. 화면에는 formatShortAddress 로 '성동구 연무장길 41'
   lat: number
   lng: number
-  isClosed: boolean // 폐업 → 회색 핀 + "폐업한 장소예요" (P-지도-08)
+  status: PlaceStatus // CLOSED → 회색 핀 + "폐업한 장소예요" (P-지도-08)
 }
 
 /**
- * 약속 상태. JS 의 Promise 와 헷갈리지 않게 Appointment 라고 불러요.
+ * 약속 상태. 코드에서 약속은 Plan 이라고 불러요.
  * 지도 카드(A)와 채팅 상단 카드(B)가 같은 타입을 써야 해요.
  */
-export type AppointmentStatus =
-  | 'coordinating' // 날짜 정하는 중
-  | 'confirmed' // 확정
-  | 'noOverlap' // 겹치는 날 없음 (이틀 뒤 자동 취소)
-  | 'cancelled'
-  | 'collectingMoments' // 베스트 컷 모으는 중
-  | 'done'
+export type PlanStatus =
+  | 'NEGOTIATING' // 날짜 정하는 중
+  | 'NO_OVERLAP' // 겹치는 날 없음 (이틀 뒤 자동 취소)
+  | 'CONFIRMED' // 확정
+  | 'COLLECTING' // 베스트 컷 모으는 중
+  | 'COMPLETED' // 끝남
+  | 'CANCELED' // 취소 (L 하나)
 
-export interface Appointment {
-  id: string
-  groupId: string
-  placeId: string
-  proposerId: string
-  status: AppointmentStatus
+export interface Plan {
+  planId: number
+  groupId: number
+  placeId: number
+  proposerId: number
+  status: PlanStatus
   rangeStart: string // YYYY-MM-DD, 그날부터 2주
   confirmedDate: string | null
   respondedCount: number
@@ -73,15 +80,26 @@ export interface Appointment {
 export type ChatMessage =
   | ChatMessageBase<'TEXT', { text: string }>
   | ChatMessageBase<'IMAGE', { imageUrls: string[] }>
-  | ChatMessageBase<'PLACE', { place: Place; cardType: Uppercase<PlaceCardType> }> // 누르면 useOpenSharedPlace (features/map)
-  | ChatMessageBase<'MOMENT', { momentId: string; imageUrl: string }>
-  | ChatMessageBase<'SYSTEM', { text: string }>
+  | ChatMessageBase<'PLACE_SHARE', { place: Place; cardType: ShareCardType }> // 누르면 useOpenSharedPlace (features/map)
+  | ChatMessageBase<'MOMENT_SHARE', { momentId: number; imageUrl: string }>
+  | ChatMessageBase<SystemMessageType, { text: string }>
+
+/** 가운데에 뜨는 안내 메시지. 보낸 사람이 없어요 */
+export type SystemMessageType =
+  | 'PLAN_PROPOSED' // 약속 제안
+  | 'PLAN_REPROPOSED' // 다시 제안
+  | 'PLAN_NO_OVERLAP' // 겹치는 날 없음
+  | 'PLAN_PERIOD_ENDED' // 고르는 기간 종료
+  | 'PLAN_CONFIRMED' // 약속 확정
+  | 'PLAN_CANCELED' // 약속 취소
+  | 'GROUP_CREATED' // 모임 생성
+  | 'MEMBER_JOINED' // 멤버 입장
 
 interface ChatMessageBase<T extends string, P> {
   type: T
-  id: string
-  groupId: string
-  sender: Pick<User, 'id' | 'name' | 'profileImageUrl'> | null // SYSTEM 은 null
+  messageId: number
+  groupId: number
+  sender: Pick<User, 'userId' | 'name' | 'profileImageUrl'> | null // 안내 메시지는 null
   createdAt: string // ISO, 한국 시간 포함
   payload: P
 }

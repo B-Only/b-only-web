@@ -61,7 +61,7 @@ export function useSearchPlaces(query: string) {
     const latest = saved.data && new Map(saved.data.map((e) => [e.place.placeId, e.records]))
     return found
       .map((e) => (latest ? { ...e, records: latest.get(e.place.placeId) ?? [] } : e))
-      .filter((e) => e.records.length > 0 || !e.place.isClosed) // 저장 안 한 폐업 장소는 안 나와요
+      .filter((e) => e.records.length > 0 || e.place.status !== 'CLOSED') // 저장 안 한 폐업 장소는 안 나와요
       .sort((a, b) => Number(b.records.length > 0) - Number(a.records.length > 0)) // 우리 모임 장소가 맨 위
   }, [search.data, saved.data])
 
@@ -95,7 +95,7 @@ export const usePlaceGroups = (placeId: number) =>
   })
 
 /** 위시에 담은 모임 전체를 보내면 서버가 담기 · 빼기를 맞춰요. 응답은 바뀐 기록이에요 */
-const putWishes = (place: Place, groupIds: string[]) =>
+const putWishes = (place: Place, groupIds: number[]) =>
   api.put<PlaceRecord[]>(`/places/${place.placeId}/wishes`, { groupIds })
 
 /** 바뀐 기록을 핀 목록과 카드에 바로 반영해요 */
@@ -126,7 +126,7 @@ const onSaveWishError = (error: unknown) => {
 export function useSaveWishes() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (v: { place: Place; groupIds: string[] }) => putWishes(v.place, v.groupIds),
+    mutationFn: (v: { place: Place; groupIds: number[] }) => putWishes(v.place, v.groupIds),
     onSuccess: (records, { place }) => applyRecords(client, place, records),
     onError: onSaveWishError,
   })
@@ -137,7 +137,7 @@ export function useRestoreWish() {
   const client = useQueryClient()
   return useMutation({
     scope: { id: 'restoreWish' }, // 연달아 눌러도 하나씩 차례로 저장해서 서로 덮지 않아요
-    mutationFn: ({ place, groupId }: { place: Place; groupId: string }) => {
+    mutationFn: ({ place, groupId }: { place: Place; groupId: number }) => {
       const records =
         client
           .getQueryData<PlaceEntry[]>(queryKeys.savedPlaces())

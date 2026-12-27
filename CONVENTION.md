@@ -115,7 +115,7 @@ src/
 ├─ pages/            # 라우트별 페이지. 조립만 하고 로직은 features에
 ├─ features/         # 기능별 폴더. 각자 자기 폴더에서 작업해요
 │  ├─ map/           #   A (지도, 위시)
-│  ├─ appointment/   #   B (약속)
+│  ├─ plan/          #   B (약속)
 │  ├─ chat/          #   B
 │  ├─ auth/          #   C
 │  ├─ group/         #   C
@@ -149,15 +149,18 @@ src/
 | 일반 함수·변수 | camelCase | `formatDay`, `selectedPlace` |
 | API 함수 | 동사 + 대상 | `getPlace`, `postWish`, `patchProfile`, `deleteWish` |
 | 쿼리 훅 | `use` + 대상 + `Query`/`Mutation` | `usePlacesQuery`, `useLikeMutation` |
-| 타입 | PascalCase, 접두사 없음 | `Place`, `Appointment`, `ChatMessage` |
+| 타입 | PascalCase, 접두사 없음 | `Place`, `Plan`, `ChatMessage` |
 | Props 타입 | 컴포넌트 이름 + `Props` | `PlaceCardProps` |
-| 상수 | UPPER_SNAKE_CASE | `MAX_POKE_PER_DAY`, `SEOUL_CITY_HALL` |
+| 상수 | UPPER_SNAKE_CASE | `MAX_NUDGE_PER_DAY`, `SEOUL_CITY_HALL` |
 | 이벤트 핸들러 | props는 `on~`, 내부 함수는 `handle~` | `onClose`, `handleSubmit` |
-| boolean | `is` / `has` / `can` | `isClosed`, `hasResponded`, `canPoke` |
+| boolean | `is` / `has` / `can` | `isOpened`, `hasResponded`, `canNudge` |
 | 폴더 | 소문자, 여러 단어는 kebab-case | `map/`, `place-card/` |
 | 라우트 주소 | 소문자, 복수형 | `/map`, `/chats/:groupId` |
 
-- **약속**은 JS의 `Promise`와 헷갈리니 코드에서는 `Appointment`라고 써요.
+- **이름과 상태 값**은 백엔드와 똑같이 써요. 전체 목록은 노션 `Be ↔ Fe 전달 사항`(용어 정리, 상태 값 · ID 정리)에 있어요.
+  - 약속은 `plan`, 모임은 `group`, 콕 찌르기는 `nudge`예요. `appointment`, `promise`, `poke`는 쓰지 않아요.
+  - 상태 값은 영어 대문자 + 밑줄이에요. 예: `NEGOTIATING`, `NO_OVERLAP`
+  - ID는 전부 숫자이고, `id` 대신 `planId`, `groupId`처럼 대상 이름을 붙여요.
 - 기능명세서 ID는 주석과 이슈에서 그대로 써요. 예: `// 지도-04 P-카드-01`
 
 ---
@@ -295,7 +298,7 @@ export const getPlaces = (groupId: number) => api.get<Place[]>(`/groups/${groupI
 **자주 틀리는 것**
 - 완료 토스트는 과거형 한 줄: `링크를 복사했어요`, `OO에 보냈어요`, `약속을 취소했어요`
 - 버튼은 동사로 끝: `위시에 저장`, `약속 잡기`, `다시 시도` · `더보기`(붙여 씀) / `접기` · `전체`(ALL 안 씀) · `내 위치`
-- 화면 글자에서 약속 상태는 '조율 중'이 아니라 **`날짜 정하는 중`** (코드 값은 `COORDINATING` 그대로)
+- 화면 글자에서 약속 상태는 '조율 중'이 아니라 **`날짜 정하는 중`** (코드 값은 `NEGOTIATING` 그대로)
 - 고르는 시트 제목은 `~를 골라 주세요` (`~할까요?` 안 씀). 되돌릴 수 없는 동작만 확인 질문 + 결과 안내
 - 빈 상태는 1줄 `(아직) ~이 없어요` + 2줄 할 수 있는 행동 (`아직 담은 위시가 없어요` / `장소를 검색해서 위시에 담아보세요`)
 - 장소 윗줄: 카드 `위시 · 음식점` · 채팅 장소 카드 `음식점 · 서교동` · 검색 목록 `카페 · 성동구 아차산로9길 8`
@@ -396,7 +399,7 @@ fix: 토스트 문구 마침표 제거
 | `shared/ui` | `Button` · `Spinner` · `Skeleton` · `toast()`/`Toaster` · `BottomSheet`(모달형 · 지도용 접힘/펼침) · `Modal` · `ConfirmDialog` · `Header` · `BottomTab` · `EmptyState` · `ErrorState` · `Overlay` |
 | `shared/api` | `api` 인스턴스 · `ApiResponse`/`ApiError` · `queryKeys` · `queryClient` |
 | `shared/lib` | 날짜 함수(`date`) · 글자 함수(`text`) · 토큰 저장소 · `cn` · `useDelayedFlag` · `useOnline` |
-| `shared/types` | `User` · `Group` · `Place` · `Appointment` · `ChatMessage` (초안, 백엔드 명세 나오면 수정) |
+| `shared/types` | `User` · `Group` · `Place` · `Plan` · `ChatMessage` (초안, 백엔드 명세 나오면 수정) |
 | `app` | 라우터 · 레이아웃(탭 있는 화면 / 없는 화면) · 로그인 보호 · Provider |
 | 기타 | MSW 예시(`GET /api/me`, `GET /api/groups`) · PR·이슈 템플릿 · GitHub Actions CI · CodeRabbit 설정 · `useDelayedFlag` |
 
@@ -417,7 +420,7 @@ fix: 토스트 문구 마침표 제거
 
 | 만나는 곳 | 만드는 사람 → 쓰는 사람 | 약속할 것 |
 |---|---|---|
-| 장소 카드 [약속 잡기] → 기간 고르기 시트 | B → A | `openAppointmentSheet({ placeId, groupId })` |
+| 장소 카드 [약속 잡기] → 기간 고르기 시트 | B → A | `openPlanSheet({ placeId, groupId })` |
 | 약속 확정 → 지도 핀이 약속 핀으로 | B → A | 확정 후 `queryKeys.places(groupId)` 새로고침 |
 | 장소 공유 (지도-08) → 채팅 장소 카드 | A → B | `ChatMessage`의 `PLACE` 타입. 공유 카드를 누르면 `useOpenSharedPlace()` (`@/features/map`) |
 | 모먼트 공유 (모먼트-05) → 채팅 | C → B | `ChatMessage`의 `MOMENT` 타입 |

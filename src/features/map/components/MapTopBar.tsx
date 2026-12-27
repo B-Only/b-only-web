@@ -11,7 +11,7 @@ import { BellIcon, ChevronDownIcon, ChevronRightIcon, SearchIcon } from './icons
 const KINDS: { value: KindFilter; label: string }[] = [
   { value: 'all', label: '전체' },
   { value: 'wish', label: KIND_LABEL.wish },
-  { value: 'appointment', label: KIND_LABEL.appointment },
+  { value: 'plan', label: KIND_LABEL.plan },
   { value: 'moment', label: KIND_LABEL.moment },
 ]
 const PLACES = Object.entries(PLACE_LABEL) as [NonNullable<PlaceFilter>, string][]

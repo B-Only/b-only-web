@@ -3,19 +3,19 @@ import type { PlaceCategory } from '@/shared/types'
 import type { LatLng } from './constants'
 
 /** 지도 필터 3종 (A 담당, 지도-02). 세 필터를 각각 1개씩 같이 켤 수 있어요. */
-export type KindFilter = 'all' | 'wish' | 'appointment' | 'moment'
-export type PlaceFilter = Extract<PlaceCategory, 'FOOD' | 'CAFE' | 'CULTURE'> | null // 음식점 · 카페 · 문화시설
+export type KindFilter = 'all' | 'wish' | 'plan' | 'moment'
+export type PlaceFilter = Extract<PlaceCategory, 'RESTAURANT' | 'CAFE' | 'CULTURE'> | null // 음식점 · 카페 · 문화시설
 
 export interface MapFilter {
   kind: KindFilter
   place: PlaceFilter
-  groupId: string | null // null = 전체 모임
+  groupId: number | null // null = 전체 모임
 }
 
 interface MapFilterState extends MapFilter {
   setKind: (kind: KindFilter) => void
   setPlace: (place: PlaceFilter) => void
-  setGroupId: (groupId: string | null) => void
+  setGroupId: (groupId: number | null) => void
   reset: () => void
 }
 

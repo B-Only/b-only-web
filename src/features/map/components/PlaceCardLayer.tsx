@@ -72,7 +72,7 @@ export function PlaceCardLayer({
         <BottomSheet open onClose={allRows.close} title={rowsCard.place.name} showClose>
           <div className="divide-line divide-y">
             {rowsCard.type === 'wish' && <WishRows rows={rowsCard.rows} onLike={actions.onLike} />}
-            {(rowsCard.type === 'appointment' || rowsCard.type === 'moment') && (
+            {(rowsCard.type === 'plan' || rowsCard.type === 'moment') && (
               <RecordLinks rows={rowsCard.rows} onOpen={actions.onOpenRecord} />
             )}
           </div>

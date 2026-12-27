@@ -1,7 +1,7 @@
 import type { PlaceCardType } from '@/shared/types'
 import type { MapFilter } from '../store'
 import type {
-  AppointmentRecord,
+  PlanRecord,
   MomentRecord,
   PlaceCard,
   PlaceEntry,
@@ -19,9 +19,9 @@ export const compareWish = (a: WishRecord, b: WishRecord) =>
   b.likeCount - a.likeCount || newest(a.group.lastMessageAt, b.group.lastMessageAt)
 
 /** 약속 줄 : 조율 중 먼저(최근 제안 순) → 확정(가까운 날짜순) */
-export const compareAppointment = (a: AppointmentRecord, b: AppointmentRecord) => {
-  if (a.status !== b.status) return a.status === 'COORDINATING' ? -1 : 1
-  if (a.status === 'COORDINATING') return newest(a.proposedAt, b.proposedAt)
+export const comparePlan = (a: PlanRecord, b: PlanRecord) => {
+  if (a.status !== b.status) return a.status === 'NEGOTIATING' ? -1 : 1
+  if (a.status === 'NEGOTIATING') return newest(a.proposedAt, b.proposedAt)
   return (a.date ?? '').localeCompare(b.date ?? '')
 }
 
@@ -53,15 +53,15 @@ export function cardsOf({ place, records }: PlaceEntry): PlaceCard[] {
   const pick = <T extends PlaceRecord['type']>(type: T) =>
     records.filter((r): r is Extract<PlaceRecord, { type: T }> => r.type === type)
 
-  const appointments = pick('APPOINTMENT').sort(compareAppointment)
+  const plans = pick('PLAN').sort(comparePlan)
   const wishes = pick('WISH').sort(compareWish)
   const moments = pick('MOMENT').sort(compareMoment)
 
   const cards: PlaceCard[] = []
-  if (appointments.length) cards.push({ type: 'appointment', place, rows: appointments })
+  if (plans.length) cards.push({ type: 'plan', place, rows: plans })
   if (wishes.length) cards.push({ type: 'wish', place, rows: wishes })
   if (moments.length) cards.push({ type: 'moment', place, rows: moments })
-  return cards.length ? cards : [{ type: 'none', place, rows: [] }]
+  return cards.length ? cards : [{ type: 'basic', place, rows: [] }]
 }
 
 /**
@@ -74,12 +74,12 @@ export function visibleCards(entry: PlaceEntry, filter: MapFilter): PlaceCard[] 
   if (filter.place && entry.place.category !== filter.place) return []
   return cardsOf(entry).filter((card) => {
     if (filter.kind !== 'all' && card.type !== filter.kind) return false
-    if (card.type === 'none' || !filter.groupId) return true
+    if (card.type === 'basic' || !filter.groupId) return true
     return card.rows.some((row) => row.group.groupId === filter.groupId)
   })
 }
 
-const CARD_ORDER: Record<PlaceCardType, number> = { appointment: 0, wish: 1, moment: 2, none: 3 }
+const CARD_ORDER: Record<PlaceCardType, number> = { plan: 0, wish: 1, moment: 2, basic: 3 }
 
 /** 같은 좌표에 있는 장소들의 카드를 한 줄로 : 저장한 곳(약속 → 위시 → 모먼트) 먼저, 저장 안 한 곳은 뒤 */
 export const cardsAtSpot = (entries: PlaceEntry[], filter: MapFilter): PlaceCard[] =>

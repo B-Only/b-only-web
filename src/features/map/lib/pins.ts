@@ -6,7 +6,7 @@ import { visibleCards } from './cards'
 
 export interface Pin {
   place: Place
-  /** 핀 모양. none = 일반 핀 */
+  /** 핀 모양. basic = 일반 핀 */
   kind: PlaceCardType
   /** today = 오늘 만나는 약속(하늘색), locked = 공개 전 모먼트(자물쇠) */
   variant?: 'today' | 'locked'
@@ -27,24 +27,22 @@ const MAX_PINS_AT_SPOT = 2 // P-지도-05
 
 /** 겹칠 때 위에 오는 순서 : 약속 > 위시 > 모먼트 > 일반 */
 export const PIN_PRIORITY: Record<PlaceCardType, number> = {
-  appointment: 3,
+  plan: 3,
   wish: 2,
   moment: 1,
-  none: 0,
+  basic: 0,
 }
 
 export const spotKey = ({ lat, lng }: Pick<Place, 'lat' | 'lng'>) => `${lat},${lng}`
 
 /** 카드가 핀에서 갖는 모양. 날짜가 안 정해진(조율 중) 약속은 일반 핀이에요 (P-지도-03) */
 const pinKindOf = (card: PlaceCard): PlaceCardType =>
-  card.type === 'appointment' && !card.rows.some((row) => row.status === 'CONFIRMED')
-    ? 'none'
-    : card.type
+  card.type === 'plan' && !card.rows.some((row) => row.status === 'CONFIRMED') ? 'basic' : card.type
 
 /** 여러 모임이면 약속은 하나라도 오늘일 때, 모먼트는 전부 공개 전일 때만 */
 const pinVariantOf = (cards: PlaceCard[], kind: PlaceCardType): Pin['variant'] => {
   const card = cards.find((c) => c.type === kind)
-  if (card?.type === 'appointment') {
+  if (card?.type === 'plan') {
     const today = dayjs().format('YYYY-MM-DD')
     return card.rows.some((r) => r.status === 'CONFIRMED' && r.date === today) ? 'today' : undefined
   }

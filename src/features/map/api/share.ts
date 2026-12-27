@@ -22,13 +22,13 @@ export function useSharePlace() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ group, card }: { group: Group; card: PlaceCard }) =>
-      api.post(`/groups/${group.id}/messages`, {
-        type: 'PLACE',
+      api.post(`/groups/${group.groupId}/messages`, {
+        type: 'PLACE_SHARE',
         payload: { placeId: card.place.placeId, cardType: card.type.toUpperCase() },
       }),
     onSuccess: (_, { group }) => {
       toast(`${group.name}에 보냈어요`)
-      client.invalidateQueries({ queryKey: queryKeys.messages(group.id) })
+      client.invalidateQueries({ queryKey: queryKeys.messages(group.groupId) })
       client.invalidateQueries({ queryKey: queryKeys.chatRooms() })
     },
     onError: (error) => {

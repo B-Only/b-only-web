@@ -31,7 +31,7 @@ export function useOpenPlace() {
   )
 }
 
-type PlacePayload = Extract<ChatMessage, { type: 'PLACE' }>['payload']
+type PlacePayload = Extract<ChatMessage, { type: 'PLACE_SHARE' }>['payload']
 
 /**
  * 채팅방의 장소 공유 카드를 눌렀을 때 (지도-08, 1-7-7-1)
@@ -42,7 +42,7 @@ export function useOpenSharedPlace() {
   const client = useQueryClient()
   const openPlace = useOpenPlace()
   return useCallback(
-    async (groupId: string, { place, cardType }: PlacePayload) => {
+    async (groupId: number, { place, cardType }: PlacePayload) => {
       try {
         const { placeId } = place
         const entry = await client.fetchQuery({
@@ -51,7 +51,10 @@ export function useOpenSharedPlace() {
           staleTime: 0,
         })
         // 이 채팅방 모임이 저장하지 않은 폐업 장소는 지도로 가지 않아요 (2-5)
-        if (entry.place.isClosed && !entry.records.some((r) => r.group.groupId === groupId)) {
+        if (
+          entry.place.status === 'CLOSED' &&
+          !entry.records.some((r) => r.group.groupId === groupId)
+        ) {
           toast('폐업한 장소예요')
           return
         }

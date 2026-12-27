@@ -105,7 +105,7 @@ export default function MapPage() {
 
   // ── 필터 ──
   const [groupsOpen, setGroupsOpen] = useState(false)
-  const group = groups.data?.find((g) => g.id === filter.groupId)
+  const group = groups.data?.find((g) => g.groupId === filter.groupId)
 
   const changeFilter = (change: Partial<MapFilter>) => {
     if (change.kind && change.kind !== 'all' && groups.data?.length === 0) {
@@ -118,7 +118,7 @@ export default function MapPage() {
     // 맞는 저장 장소가 없으면 필터는 그대로 두고 알려만 줘요
     const isFiltered = next.kind !== 'all' || next.place !== null || next.groupId !== null
     if (isFiltered && saved.data?.every((entry) => !visibleCards(entry, next).length)) {
-      const nextGroup = groups.data?.find((g) => g.id === next.groupId)
+      const nextGroup = groups.data?.find((g) => g.groupId === next.groupId)
       toast(emptyFilterMessage(next, nextGroup?.name))
     }
     // 열린 카드가 필터에 가려지면 닫아요

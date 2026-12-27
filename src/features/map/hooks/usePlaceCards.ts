@@ -39,8 +39,9 @@ const withWishOrder = (selection: Selection): OpenSelection => ({
   wishOrder: wishOrderOf(selection.entries),
 })
 
+/** ID 가 전부 숫자라 종류를 앞에 붙여요. 약속 1번과 모먼트 1번이 헷갈리지 않게요 */
 const recordId = (r: PlaceRecord) =>
-  r.type === 'WISH' ? `w${r.wishId}` : r.type === 'MOMENT' ? r.momentId : r.appointmentId
+  `${r.type}-${r.type === 'WISH' ? r.wishId : r.type === 'MOMENT' ? r.momentId : r.planId}`
 
 function cardsOfSelection(selection: Selection, filter: MapFilter): PlaceCard[] {
   const { entries, record, single, cardType } = selection
@@ -137,16 +138,16 @@ export function usePlaceCards(filter: MapFilter, initial: Selection | null = nul
     }
     const nextCards = cardsOfSelection(next, filter)
     if (!nextCards.length) return close()
-    const type = card.type === 'none' ? 'wish' : card.type
+    const type = card.type === 'basic' ? 'wish' : card.type
     const same = nextCards.findIndex((c) => c.place.placeId === placeId && c.type === type)
     setSelection({ ...next, index: same < 0 ? Math.min(index, nextCards.length - 1) : same })
   }
 
-  const saveWish = (card: PlaceCard, groupIds: string[], removed: PlaceGroup[]) => {
+  const saveWish = (card: PlaceCard, groupIds: number[], removed: PlaceGroup[]) => {
     const { place } = card
     const before = selection
     // 토스트의 [되돌리기] : 그 모임에 다시 담고, 닫혔던 카드도 다시 열어요
-    const undo = (groupId: string) =>
+    const undo = (groupId: number) =>
       restoreWish.mutate(
         { place, groupId },
         { onSuccess: () => setSelection((now) => now ?? before) },
@@ -173,7 +174,7 @@ export function usePlaceCards(filter: MapFilter, initial: Selection | null = nul
     onWish: withGroup(setWishCard),
     onShare: withGroup(setShareCard),
     onLike: (wish) => like.mutate(wish),
-    onMakeAppointment: notReady,
+    onMakePlan: notReady,
     onOpenRecord: (record) =>
       record.type === 'MOMENT' ? navigate(`/moments/${record.momentId}`) : notReady(),
     onShowAll: () => setShowAllRows(true), // 보고 있는 카드의 전체 목록

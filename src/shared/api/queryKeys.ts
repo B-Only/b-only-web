@@ -6,7 +6,7 @@
 export const queryKeys = {
   me: () => ['me'] as const,
   groups: () => ['groups'] as const,
-  group: (groupId: string) => ['group', groupId] as const,
+  group: (groupId: number) => ['group', groupId] as const,
 
   // A · 지도
   savedPlaces: () => ['savedPlaces'] as const, // 내 모든 모임이 저장한 장소. 모임 필터는 화면에서 걸러요
@@ -17,11 +17,11 @@ export const queryKeys = {
   notifications: () => ['notifications'] as const,
 
   // B · 약속 + 채팅
-  appointment: (appointmentId: string) => ['appointment', appointmentId] as const,
+  plan: (planId: number) => ['plan', planId] as const,
   chatRooms: () => ['chatRooms'] as const,
-  messages: (groupId: string) => ['messages', groupId] as const,
+  messages: (groupId: number) => ['messages', groupId] as const,
 
   // C · 모먼트
-  moments: (groupId: string | 'all') => ['moments', groupId] as const,
-  moment: (momentId: string) => ['moment', momentId] as const,
+  moments: (groupId: number | 'all') => ['moments', groupId] as const,
+  moment: (momentId: number) => ['moment', momentId] as const,
 }
