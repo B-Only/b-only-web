@@ -116,7 +116,7 @@ export function BottomSheet({
       aria-label={title}
       style={style}
       className={cn(
-        'rounded-t-sheet bg-bg shadow-card absolute inset-x-0 bottom-0 flex flex-col',
+        'rounded-t-sheet bg-bg shadow-tab absolute inset-x-0 bottom-0 flex flex-col',
         isDocked ? 'z-20' : 'z-40 pb-[env(safe-area-inset-bottom)]',
         dragY === null && 'transition-[height,transform] duration-300 ease-out',
       )}
@@ -136,7 +136,7 @@ export function BottomSheet({
       {title && !isDocked && (
         <header className="shrink-0 px-5 pb-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-title-2 min-w-0 flex-1">{title}</h2>
+            <h2 className="text-title-3 min-w-0 flex-1 truncate">{title}</h2>
             {showClose && (
               <button
                 type="button"
@@ -150,18 +150,19 @@ export function BottomSheet({
               </button>
             )}
           </div>
-          {description && <p className="text-body-2 mt-2 text-gray-700">{description}</p>}
+          {description && <p className="text-body-2 mt-1 text-gray-700">{description}</p>}
         </header>
       )}
       <div
         className={cn(
-          'min-h-0 flex-1 px-5',
+          'min-h-0 flex-1',
+          isDocked ? 'px-6' : 'px-5',
           isDocked && !expanded ? 'overflow-hidden' : 'overflow-y-auto pb-5',
         )}
       >
         {children}
       </div>
-      {footer && !isDocked && <div className="shrink-0 px-5 pt-3 pb-5">{footer}</div>}
+      {footer && !isDocked && <div className="shrink-0 px-4 pt-3 pb-5">{footer}</div>}
     </section>
   )
 

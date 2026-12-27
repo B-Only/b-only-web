@@ -25,19 +25,19 @@ export function GroupFilterSheet({
         aria-current={selectedId === id || undefined}
         onClick={() => onSelect(id)}
         className={cn(
-          'text-body-1 rounded-button flex w-full items-center gap-3 px-2 py-2 text-left active:bg-gray-100',
-          selectedId === id && 'bg-gray-100 font-semibold',
+          'text-body-2 rounded-button flex w-full items-center gap-2.5 px-2 py-1.5 text-left active:bg-gray-100',
+          selectedId === id ? 'bg-gray-100 font-bold' : 'font-medium',
         )}
       >
         {id === null ? (
           <span
             aria-hidden
-            className="text-body-3 flex size-10 items-center justify-center rounded-full bg-gray-900 font-semibold text-white"
+            className="text-caption-2 flex size-9 items-center justify-center rounded-full bg-gray-800 font-bold text-white"
           >
             전체
           </span>
         ) : (
-          <GroupAvatar name={name} imageUrl={imageUrl} />
+          <GroupAvatar name={name} imageUrl={imageUrl} className="size-9" />
         )}
         <span className="truncate">{name}</span>
       </button>

@@ -52,7 +52,7 @@ export default function MapSearchPage() {
     openPlace(saved.data?.find((e) => e.place.placeId === place.placeId) ?? { place, records: [] })
 
   return (
-    <div className="flex h-full flex-col px-4 pt-4">
+    <div className="flex h-full flex-col px-6 pt-4">
       <SearchBar className="bg-gray-100" onBack={() => navigate('/map')}>
         <form
           role="search"
@@ -88,7 +88,7 @@ export default function MapSearchPage() {
         </form>
       </SearchBar>
 
-      <div className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+      <div className="-mx-6 min-h-0 flex-1 overflow-y-auto px-6 pb-6">
         {!word ? (
           <RecentList
             onSelect={(item) =>
@@ -112,8 +112,8 @@ function RecentList({ onSelect }: { onSelect: (item: RecentSearch) => void }) {
   return (
     <>
       <div className="flex h-11 items-center justify-between">
-        <h2 className="text-body-3 font-semibold">최근 검색</h2>
-        <button type="button" onClick={clear} className="text-caption h-full pl-4 text-gray-500">
+        <h2 className="text-caption text-gray-700">최근 검색</h2>
+        <button type="button" onClick={clear} className="text-caption h-full pl-4 text-gray-700">
           전체 삭제
         </button>
       </div>
@@ -125,18 +125,18 @@ function RecentList({ onSelect }: { onSelect: (item: RecentSearch) => void }) {
               <button
                 type="button"
                 onClick={() => onSelect(item)}
-                className="flex min-w-0 flex-1 items-center gap-3 py-2.5 text-left"
+                className="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 text-left"
               >
                 <RowIcon>
                   <SearchRowIcon kind={item.type === 'word' ? 'word' : 'none'} className="size-4" />
                 </RowIcon>
-                <span className="text-body-2 truncate">{name}</span>
+                <span className="text-body-2 truncate font-medium">{name}</span>
               </button>
               <button
                 type="button"
                 aria-label={`${name} 기록 지우기`}
                 onClick={() => remove(item)}
-                className="-mr-3 flex size-11 shrink-0 items-center justify-center text-gray-400"
+                className="-mr-3 flex size-11 shrink-0 items-center justify-center text-gray-500"
               >
                 <CloseIcon className="size-4" />
               </button>
@@ -164,13 +164,13 @@ function ResultList({ query, onSelect }: { query: string; onSelect: (entry: Plac
             <button
               type="button"
               onClick={() => onSelect(entry)}
-              className="flex w-full items-center gap-3 py-2.5 text-left"
+              className="flex w-full items-center gap-2.5 py-2.5 text-left"
             >
               <RowIcon>
                 <SearchRowIcon kind={card.type} className="size-4" />
               </RowIcon>
               <span className="min-w-0 flex-1">
-                <span className="text-body-2 block truncate font-semibold">{entry.place.name}</span>
+                <span className="text-body-2 block truncate font-medium">{entry.place.name}</span>
                 <span className="text-caption block truncate text-gray-500">
                   {resultDetail(entry)}
                 </span>

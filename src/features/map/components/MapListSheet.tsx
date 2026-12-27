@@ -20,7 +20,7 @@ import { LikeIcon, NoAppointmentArt, NoMomentArt, NoWishArt } from './icons'
 import { NoGroupState } from './NoGroupState'
 
 export type ListTab = Exclude<KindFilter, 'all'>
-export const LIST_SHEET_HEIGHT = 148 // 접힌 높이 : 손잡이 + 목록 탭 + 그 위에 떠 있는 하단 탭
+export const LIST_SHEET_HEIGHT = 156 // 접힌 높이 : 손잡이 + 목록 탭 + 그 위에 떠 있는 하단 탭
 const TABS: ListTab[] = ['wish', 'appointment', 'moment']
 const WISH_PREVIEW = 3 // 모임마다 3개까지 보여주고 [더보기] (P-목록-01)
 
@@ -96,12 +96,12 @@ export function MapListSheet({
       mode="docked"
       title="저장한 장소 목록"
       collapsedHeight={LIST_SHEET_HEIGHT}
-      expandedHeight="calc(100% - 180px)" // 검색창 · 필터 · 지도 위쪽은 항상 보여요
+      expandedHeight="calc(100% - 160px)" // 검색창 · 필터 · 지도 위쪽은 항상 보여요
       snap={snap}
       onSnapChange={onSnapChange}
     >
       <div className="bg-bg sticky top-0 z-10 pb-3">
-        <div role="tablist" className="flex gap-1 rounded-full bg-gray-100 p-1">
+        <div role="tablist" className="bg-segment rounded-input flex gap-1 p-[3px]">
           {TABS.map((value) => {
             const selected = expanded && tab === value
             return (
@@ -115,9 +115,8 @@ export function MapListSheet({
                   onSnapChange('expanded')
                 }}
                 className={cn(
-                  'text-body-2 flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full',
-                  (selected || !expanded) && 'bg-bg',
-                  selected ? 'font-semibold' : 'text-gray-600',
+                  'text-body-2 rounded-button flex h-8 flex-1 items-center justify-center gap-1 font-medium',
+                  selected || !expanded ? 'bg-bg' : 'text-gray-500',
                 )}
               >
                 {KIND_LABEL[value]}
@@ -140,17 +139,17 @@ export function MapListSheet({
 /** 1-2 · 1-3 · 1-4 빈 화면 */
 const EMPTY: Record<ListTab, { icon: ReactNode; title: string; description: string }> = {
   wish: {
-    icon: <NoWishArt className="size-14" />,
+    icon: <NoWishArt className="size-24" />,
     title: '아직 담은 위시가 없어요',
     description: '장소를 검색해서 위시에 담아보세요',
   },
   appointment: {
-    icon: <NoAppointmentArt className="size-14" />,
+    icon: <NoAppointmentArt className="size-24" />,
     title: '아직 잡힌 약속이 없어요',
     description: '위시에서 [약속 잡기]로 만들 수 있어요',
   },
   moment: {
-    icon: <NoMomentArt className="size-14" />,
+    icon: <NoMomentArt className="size-24" />,
     title: '아직 모먼트가 없어요',
     description: '약속에 다녀오면 함께 찍은 사진으로 모먼트가 만들어져요',
   },
@@ -178,8 +177,12 @@ function CountBadge({
   return (
     <span
       className={cn(
-        'text-caption-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1',
-        selected ? 'bg-gray-800 text-white' : 'bg-gray-200 text-gray-600',
+        'text-caption-2 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 font-bold',
+        count === undefined
+          ? 'bg-gray-200'
+          : selected
+            ? 'bg-primary text-white'
+            : 'bg-blue-light-active text-gray-700',
         loading && 'animate-pulse',
       )}
     >
@@ -201,8 +204,8 @@ function WishGroupCard({
   const visible = showAll ? items : items.slice(0, WISH_PREVIEW)
 
   return (
-    <li className="rounded-card border-line border px-4 py-3">
-      <h3 className="text-title-3">{group.name}</h3>
+    <li className="rounded-card border-line shadow-tab border px-3 pt-4 pb-4">
+      <h3 className="text-body-1 font-bold">{group.name}</h3>
       <ul className="divide-line divide-y">
         {visible.map(({ place, record }) => (
           <li key={record.wishId} className="flex">
@@ -236,7 +239,7 @@ function WishGroupCard({
         <button
           type="button"
           onClick={() => setShowAll(!showAll)}
-          className="text-body-3 h-11 w-full text-gray-600"
+          className="text-caption rounded-button relative mt-1 h-8 w-full bg-[#d9d9d9] font-medium text-white after:absolute after:inset-x-0 after:-inset-y-1.5"
         >
           {showAll ? '접기' : '더보기'}
         </button>
@@ -261,9 +264,9 @@ function RecordRow({
       <button
         type="button"
         onClick={onClick}
-        className="flex w-full items-center gap-3 py-3 text-left"
+        className="flex w-full items-center gap-2.5 py-3 text-left"
       >
-        <GroupAvatar name={group.name} imageUrl={group.imageUrl} />
+        <GroupAvatar name={group.name} imageUrl={group.imageUrl} className="size-9" />
         <PlaceText name={place.name} detail={`${group.name} · ${detail}`} />
       </button>
     </li>
@@ -273,7 +276,7 @@ function RecordRow({
 function PlaceText({ name, detail }: { name: ReactNode; detail: ReactNode }) {
   return (
     <span className="min-w-0 flex-1">
-      <span className="text-body-2 block truncate font-semibold">{name}</span>
+      <span className="text-body-2 block truncate font-bold">{name}</span>
       <span className="text-caption block truncate text-gray-500">{detail}</span>
     </span>
   )
@@ -285,7 +288,7 @@ function ListSkeleton({ tab }: { tab: ListTab }) {
     return (
       <div className="space-y-3">
         {[0, 1].map((card) => (
-          <div key={card} className="rounded-card bg-gray-100 px-4 py-3">
+          <div key={card} className="rounded-card border-line border px-3 py-4">
             <Skeleton className="my-1 h-4 w-2/5" />
             {[0, 1, 2].map((row) => (
               <div key={row} className="flex items-center gap-3 py-2.5">
@@ -299,8 +302,8 @@ function ListSkeleton({ tab }: { tab: ListTab }) {
     )
   }
   return [0, 1, 2, 3, 4].map((row) => (
-    <div key={row} className="flex items-center gap-3 py-3">
-      <Skeleton className="size-10 shrink-0 rounded-full" />
+    <div key={row} className="flex items-center gap-2.5 py-3">
+      <Skeleton className="size-9 shrink-0 rounded-full" />
       <TextSkeleton />
     </div>
   ))

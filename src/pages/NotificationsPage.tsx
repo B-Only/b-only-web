@@ -40,7 +40,7 @@ export default function NotificationsPage() {
     if (!items.length) {
       return (
         <EmptyState
-          icon={<NoNotificationArt className="size-14" />}
+          icon={<NoNotificationArt className="size-24" />}
           title="아직 알림이 없어요"
           description="모임 소식이 생기면 여기에서 알려드릴게요"
         />
@@ -50,7 +50,7 @@ export default function NotificationsPage() {
       <>
         {groupNotifications(items).map((section) => (
           <section key={section.title} className="pt-4">
-            <h2 className="text-body-2 px-2 pb-1 font-semibold">{section.title}</h2>
+            <h2 className="text-body-2 px-2 pb-1 font-bold">{section.title}</h2>
             <ul className="space-y-1">
               {section.items.map((item) => (
                 <NotificationRow key={item.notificationId} item={item} onClick={() => open(item)} />
@@ -75,14 +75,14 @@ export default function NotificationsPage() {
               type="button"
               disabled={!data?.pages[0].hasUnread}
               onClick={() => readAll.mutate()}
-              className="text-body-3 h-11 shrink-0 px-2 whitespace-nowrap text-gray-600 disabled:text-gray-400"
+              className="text-caption h-11 shrink-0 px-3 whitespace-nowrap text-gray-700 disabled:text-gray-400"
             >
               모두 읽음
             </button>
           )
         }
       />
-      <div className="px-2 pb-8">{content()}</div>
+      <div className="px-5 pb-8">{content()}</div>
     </>
   )
 }
@@ -94,15 +94,15 @@ function NotificationRow({ item, onClick }: { item: AppNotification; onClick: ()
         type="button"
         onClick={onClick}
         className={cn(
-          'rounded-card flex w-full items-center gap-3 px-2 py-2.5 text-left',
+          'rounded-input flex w-full items-center gap-3 px-2 py-1.5 text-left',
           !item.isRead && 'bg-blue-light',
         )}
       >
-        <GroupAvatar name={item.group.name} imageUrl={item.group.imageUrl} />
+        <GroupAvatar name={item.group.name} imageUrl={item.group.imageUrl} label="short" />
         <span className="min-w-0 flex-1">
-          <Line className="text-body-2 font-semibold">{item.title}</Line>
-          <Line className="text-caption text-gray-600">{item.subtitle}</Line>
-          <Line className="text-caption-2 text-gray-500">
+          <Line className="text-body-2 font-medium">{item.title}</Line>
+          <Line className="text-caption text-gray-700">{item.subtitle}</Line>
+          <Line className="text-caption text-gray-500">
             {formatNotificationTime(item.createdAt)}
           </Line>
         </span>

@@ -26,7 +26,7 @@ export function ShareSheet({
       onClose={sending ? undefined : onClose}
       title="채팅방에 공유"
       showClose
-      maxHeight="calc(100% - 180px)"
+      maxHeight="calc(100% - 160px)"
       footer={
         <Button
           fullWidth
@@ -52,14 +52,14 @@ export function ShareSheet({
               >
                 <GroupAvatar name={g.name} imageUrl={g.imageUrl} />
                 <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-                  <span className="text-body-1 truncate font-medium">{g.name}</span>
+                  <span className="text-body-2 truncate font-bold">{g.name}</span>
                   <span className="text-body-2 text-gray-500">{g.memberCount}</span>
                 </span>
                 <span
                   aria-hidden
                   className={cn(
-                    'size-5 shrink-0 rounded-full',
-                    g.id === chosenId ? 'border-primary border-6' : 'border border-gray-300',
+                    'size-5 shrink-0 rounded-full border-gray-500',
+                    g.id === chosenId ? 'border-6' : 'border-[1.5px]',
                   )}
                 />
               </button>
