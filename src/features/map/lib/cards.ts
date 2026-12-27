@@ -10,7 +10,7 @@ import type {
 } from '../types'
 
 /** 최신이 먼저 */
-const newest = (a: string, b: string) => new Date(b).getTime() - new Date(a).getTime()
+export const newest = (a: string, b: string) => new Date(b).getTime() - new Date(a).getTime()
 
 // ── 줄 순서 (P-카드-03) ─────────────────────────────────────────
 

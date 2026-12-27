@@ -9,6 +9,14 @@ export interface BottomSheetProps {
   onClose?: () => void
   children: ReactNode
   title?: string
+  /** 제목 아래 안내 한 줄 (modal) */
+  description?: string
+  /** 제목 옆 ✕ 버튼 (modal) */
+  showClose?: boolean
+  /** 아래에 고정되는 버튼 자리. 내용이 길면 가운데만 스크롤돼요 (modal) */
+  footer?: ReactNode
+  /** 내용만큼 커지다가 멈추는 높이 (modal) */
+  maxHeight?: string
   /**
    * 'modal'  : 뒤 배경을 어둡게 하고 바깥을 누르면 닫혀요 (공유 시트, 되는 날 시트 등)
    * 'docked' : 지도 홈처럼 항상 떠 있고 접힘/펼침 2단계만 바뀌어요 (지도-01, 지도-05)
@@ -30,6 +38,10 @@ export function BottomSheet({
   onClose,
   children,
   title,
+  description,
+  showClose,
+  footer,
+  maxHeight = '90%',
   mode = 'modal',
   collapsedHeight = 120,
   expandedHeight = '70%',
@@ -94,7 +106,7 @@ export function BottomSheet({
     ? {
         height: `clamp(${collapsedHeight}px, calc(${base} - ${dragY ?? 0}px), ${expandedHeight})`,
       }
-    : { transform: `translateY(${Math.max(0, dragY ?? 0)}px)` }
+    : { transform: `translateY(${Math.max(0, dragY ?? 0)}px)`, maxHeight }
 
   const sheet = (
     <section
@@ -104,7 +116,7 @@ export function BottomSheet({
       style={style}
       className={cn(
         'rounded-t-sheet bg-bg shadow-card absolute inset-x-0 bottom-0 flex flex-col',
-        isDocked ? 'z-20' : 'z-40 max-h-[90%] pb-[env(safe-area-inset-bottom)]',
+        isDocked ? 'z-20' : 'z-40 pb-[env(safe-area-inset-bottom)]',
         dragY === null && 'transition-[height,transform] duration-300 ease-out',
       )}
     >
@@ -120,7 +132,28 @@ export function BottomSheet({
       >
         <span className="h-1 w-10 rounded-full bg-gray-300" />
       </button>
-      {title && !isDocked && <h2 className="text-title-2 px-5 pb-3">{title}</h2>}
+      {title && !isDocked && (
+        <header className="shrink-0 px-5 pb-3">
+          <div className="flex items-center gap-2">
+            <h2 className="text-title-2 min-w-0 flex-1">{title}</h2>
+            {showClose && (
+              <button
+                type="button"
+                aria-label="닫기"
+                onClick={onClose}
+                className="-m-1.5 flex size-10 shrink-0 items-center justify-center"
+              >
+                <span className="flex size-7 items-center justify-center rounded-full bg-gray-100">
+                  <svg viewBox="0 0 24 24" aria-hidden className="size-4">
+                    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" />
+                  </svg>
+                </span>
+              </button>
+            )}
+          </div>
+          {description && <p className="text-body-2 mt-2 text-gray-700">{description}</p>}
+        </header>
+      )}
       <div
         className={cn(
           'min-h-0 flex-1 px-5',
@@ -129,6 +162,7 @@ export function BottomSheet({
       >
         {children}
       </div>
+      {footer && !isDocked && <div className="shrink-0 px-5 pt-3 pb-5">{footer}</div>}
     </section>
   )
 

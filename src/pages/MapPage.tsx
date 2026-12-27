@@ -4,7 +4,9 @@ import {
   useGroups,
   useNearbyPlaces,
   usePlaceEntries,
+  useRestoreWish,
   useSavedPlaces,
+  useSaveWishes,
   useToggleLike,
 } from '@/features/map/api/places'
 import { GroupFilterSheet } from '@/features/map/components/GroupFilterSheet'
@@ -25,6 +27,7 @@ import {
 import { MyLocationButton } from '@/features/map/components/MyLocationButton'
 import { PlaceCardCarousel } from '@/features/map/components/PlaceCardCarousel'
 import { RecordLinks, type PlaceCardActions } from '@/features/map/components/PlaceCardView'
+import { WishSheet } from '@/features/map/components/WishSheet'
 import { NEARBY_MIN_ZOOM } from '@/features/map/constants'
 import { useCurrentPosition } from '@/features/map/hooks/useCurrentPosition'
 import { cardsAtSpot, cardsOf, visibleCards } from '@/features/map/lib/cards'
@@ -32,7 +35,7 @@ import { toLists } from '@/features/map/lib/lists'
 import { emptyFilterMessage } from '@/features/map/lib/messages'
 import { spotKey, toPinSpots } from '@/features/map/lib/pins'
 import { useMapFilterStore, type MapFilter } from '@/features/map/store'
-import type { PlaceCard, PlaceEntry, PlaceRecord } from '@/features/map/types'
+import type { PlaceCard, PlaceEntry, PlaceGroup, PlaceRecord } from '@/features/map/types'
 import type { Place } from '@/shared/types'
 import { BottomSheet, toast, type SheetSnap } from '@/shared/ui'
 
@@ -40,6 +43,7 @@ import { BottomSheet, toast, type SheetSnap } from '@/shared/ui'
 interface Selection {
   entries: PlaceEntry[]
   only?: PlaceRecord
+  index: number // 보고 있는 카드
 }
 
 const NO_ENTRIES: PlaceEntry[] = []
@@ -54,7 +58,10 @@ const singleCard = (entries: PlaceEntry[], only: PlaceRecord): PlaceCard[] =>
     return record ? cardsOf({ place, records: [record] }) : []
   })
 
-// TODO: 위시-01 · 지도-08(A), 약속-01 · 02(B) 화면이 생기면 연결해요
+const cardsOfSelection = ({ entries, only }: Selection, filter: MapFilter) =>
+  only ? singleCard(entries, only) : cardsAtSpot(entries, filter)
+
+// TODO: 지도-08(A), 약속-01 · 02(B) 화면이 생기면 연결해요
 const notReady = () => toast('아직 준비 중인 기능이에요')
 
 /**
@@ -72,6 +79,8 @@ export default function MapPage() {
   const showNearby = (view?.zoom ?? 0) >= NEARBY_MIN_ZOOM && filter.kind === 'all'
   const nearby = useNearbyPlaces(view?.bounds ?? null, showNearby)
   const like = useToggleLike()
+  const saveWishes = useSaveWishes()
+  const restoreWish = useRestoreWish()
 
   const savedEntries = saved.data ?? NO_ENTRIES
   const entries = useMemo(() => {
@@ -105,18 +114,14 @@ export default function MapPage() {
 
   // ── 카드 ──
   const [selection, setSelection] = useState<Selection | null>(null)
-  const [cardIndex, setCardIndex] = useState(0)
   const [allRowsOf, setAllRowsOf] = useState<PlaceCard | null>(null)
   const cardEntries = usePlaceEntries(selection?.entries ?? NO_ENTRIES)
-  const cards = selection?.only
-    ? singleCard(cardEntries, selection.only)
-    : cardsAtSpot(cardEntries, filter)
-  const currentCard = cards[Math.min(cardIndex, cards.length - 1)] as PlaceCard | undefined
+  const cards = selection ? cardsOfSelection({ ...selection, entries: cardEntries }, filter) : []
+  const cardIndex = Math.min(selection?.index ?? 0, cards.length - 1)
+  const currentCard = cards[cardIndex] as PlaceCard | undefined
 
-  const openCard = (next: Selection) => {
-    setSelection(next)
-    setCardIndex(0)
-  }
+  const setCardIndex = (index: number) => setSelection((now) => now && { ...now, index })
+  const openCard = (next: Omit<Selection, 'index'>) => setSelection({ ...next, index: 0 })
   const closeCard = useCallback(() => setSelection(null), [])
 
   // 토스트가 시트나 카드를 가리지 않게 그 위에 띄워요. 화면을 나가면 원래 위치로
@@ -182,9 +187,60 @@ export default function MapPage() {
     setFocus({ lat: place.lat, lng: place.lng, minZoom: 16, offsetY: 90 })
   }
 
+  // ── 위시에 저장 (위시-01) ──
+  const [wishCard, setWishCard] = useState<PlaceCard | null>(null)
+
+  const openWishSheet = (card: PlaceCard) => {
+    if (groups.data?.length === 0) toast('먼저 모임을 만들거나 초대 코드로 들어가 주세요')
+    else setWishCard(card)
+  }
+
+  /** 저장한 뒤 카드를 맞춰요. 보던 카드는 그대로, 없어졌으면 다음(없으면 이전) 카드, 남은 게 없으면 닫아요 */
+  const updateCards = (saved: PlaceCard, records: PlaceRecord[]) => {
+    if (!selection) return
+    const { placeId } = saved.place
+    const next: Selection = {
+      ...selection,
+      entries: records.length
+        ? cardEntries.map((e) => (e.place.placeId === placeId ? { ...e, records } : e))
+        : cardEntries.filter((e) => e.place.placeId !== placeId),
+    }
+    const nextCards = cardsOfSelection(next, filter)
+    if (!nextCards.length) return closeCard()
+    const type = saved.type === 'none' ? 'wish' : saved.type
+    const same = nextCards.findIndex((c) => c.place.placeId === placeId && c.type === type)
+    setSelection({ ...next, index: same < 0 ? Math.min(cardIndex, nextCards.length - 1) : same })
+  }
+
+  const saveWishCard = (card: PlaceCard, groupIds: string[], removed: PlaceGroup[]) => {
+    const { place } = card
+    const before = selection
+    // 토스트의 [되돌리기] : 그 모임에 다시 담고, 닫혔던 카드도 다시 열어요
+    const undo = (groupId: string) =>
+      restoreWish.mutate(
+        { place, groupId },
+        { onSuccess: () => setSelection((open) => open ?? before) },
+      )
+
+    saveWishes.mutate(
+      { place, groupIds },
+      {
+        onSuccess: (records) => {
+          updateCards(card, records)
+          for (const g of removed)
+            toast(`${g.name} 위시에서 뺐어요`, {
+              label: '되돌리기',
+              onClick: () => undo(g.groupId),
+            })
+        },
+        onSettled: () => setWishCard(null), // 실패해도 카드는 열린 채로 원래대로 보여요
+      },
+    )
+  }
+
   const actions: PlaceCardActions = {
     onClose: closeCard, // 목록에서 들어왔으면 펼쳐진 목록이, 핀으로 들어왔으면 접힌 시트가 다시 보여요
-    onWish: notReady,
+    onWish: openWishSheet,
     onShare: notReady,
     onLike: (wish) => like.mutate(wish),
     onMakeAppointment: notReady,
@@ -267,6 +323,14 @@ export default function MapPage() {
         }}
         onClose={() => setGroupsOpen(false)}
       />
+      {wishCard && (
+        <WishSheet
+          place={wishCard.place}
+          saving={saveWishes.isPending}
+          onSave={(groupIds, removed) => saveWishCard(wishCard, groupIds, removed)}
+          onClose={() => setWishCard(null)}
+        />
+      )}
       {locationOff && <LocationOffSheet onClose={() => setLocationOff(false)} />}
       <BottomSheet
         open={allRowsOf !== null}

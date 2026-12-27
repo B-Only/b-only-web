@@ -6,4 +6,6 @@ export const groups: Group[] = [
   { id: 'g2', name: '컴공24', imageUrl: null, memberCount: 5 },
   { id: 'g3', name: '204', imageUrl: null, memberCount: 4 },
   { id: 'g4', name: '고등학교 친구들', imageUrl: null, memberCount: 6 },
+  { id: 'g5', name: '동아리', imageUrl: null, memberCount: 7 },
+  { id: 'g6', name: '알바 동기', imageUrl: null, memberCount: 3 },
 ]
