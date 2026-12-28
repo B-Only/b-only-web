@@ -8,6 +8,7 @@ import { MapMarker } from './MapView'
 /**
  * 지도 핀 (지도-01 · 03)
  * 크기는 확대 정도와 상관없이 20px, 선택하면 32px 이고 이름이 보여요.
+ * 저장 안 한 곳은 선택하지 않아도 이름이 보여요. 같은 자리에 겹친 핀은 빼요 (1-1-6).
  */
 export const MapPins = memo(function MapPins({
   spots,
@@ -29,7 +30,9 @@ export const MapPins = memo(function MapPins({
     const isSelected = selected?.spotKey === spot.key
     const selectedId = isSelected ? selected.placeId : undefined
     // 나란한 핀의 이름이 겹치지 않게 한 자리에 하나만 보여줘요
-    const namedId = selectedId ?? (showNames ? spot.pins[0].place.placeId : undefined)
+    const isPlainPlace = spot.placeIds.length === 1 && !spot.pins[0].isSaved
+    const namedId =
+      selectedId ?? (showNames || isPlainPlace ? spot.pins[0].place.placeId : undefined)
     return (
       <MapMarker
         key={spot.key}

@@ -1,4 +1,4 @@
-import type { LatLng } from '../constants'
+import { MIN_ZOOM, type LatLng } from '../constants'
 
 // 구글 지도와 같은 투영법(Web Mercator)으로 좌표 ↔ 화면 픽셀을 바꿔요
 
@@ -45,7 +45,7 @@ export function fitView(points: LatLng[], size: { width: number; height: number 
       bottom: Math.max(...ys),
     }
   } while (
-    zoom > 3 &&
+    zoom > MIN_ZOOM &&
     (box.right - box.left > size.width - FIT_PADDING.side * 2 ||
       box.bottom - box.top > size.height - FIT_PADDING.top - FIT_PADDING.bottom)
   )

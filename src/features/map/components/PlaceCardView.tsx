@@ -111,7 +111,7 @@ export function PlaceCardView({
       {rows.length > 1 && <CardRows card={card} actions={actions} />}
       {place.status === 'CLOSED' && (
         <p className="text-caption mt-3 rounded-lg bg-gray-50 px-3 py-2 text-gray-700">
-          폐업한 장소예요. 담아둔 기록은 그대로 남아요
+          폐업한 장소예요. 담아둔 기록은 그대로 남아요.
         </p>
       )}
       <CardButtons card={card} actions={actions} />
@@ -119,7 +119,7 @@ export function PlaceCardView({
   )
 }
 
-/** 첫 줄 : 컴공24 | 위시 · 음식점 / 위시 · 4개 모임 / 카페 */
+/** 첫 줄 : 컴공24 | 위시 · 음식점 / 약속 | 3개 모임 / 위시 · 4개 모임 / 카페 */
 function CardMeta({ card }: { card: PlaceCard }) {
   if (card.type === 'basic')
     return <b className="font-medium text-gray-900">{card.place.categoryName}</b>
@@ -128,14 +128,25 @@ function CardMeta({ card }: { card: PlaceCard }) {
     return (
       <>
         <b className="text-body-3 font-medium text-gray-900">{card.rows[0].group.name}</b>
-        <span className="mx-1.5 text-gray-300">|</span>
+        <MetaDivider />
         {label} · {card.place.categoryName}
+      </>
+    )
+  }
+  if (card.type === 'plan') {
+    return (
+      <>
+        <b className="font-medium text-gray-900">{label}</b>
+        <MetaDivider />
+        {card.rows.length}개 모임
       </>
     )
   }
   // 모먼트는 한 모임이 여러 번 다녀올 수 있어서 모임 수가 아니라 개수예요
   return `${label} · ${card.rows.length}개${card.type === 'moment' ? '' : ' 모임'}`
 }
+
+const MetaDivider = () => <span className="mx-1.5 text-gray-300">|</span>
 
 const planText = (r: PlanRecord) =>
   r.status === 'CONFIRMED' && r.date ? formatConfirmedDay(r.date) : '날짜 정하는 중'
@@ -184,13 +195,15 @@ function CardRows({ card, actions }: { card: PlaceCard; actions: PlaceCardAction
 /** 모임별 좋아요 수와 좋아요 버튼. 카드 안과 전체 보기 시트가 같이 써요 (1-7-5, 1-7-5-1) */
 export function WishRows({
   rows,
+  rowClassName,
   onLike,
 }: {
   rows: WishRecord[]
+  rowClassName?: string
   onLike: (wish: WishRecord) => void
 }) {
   return rows.map((wish) => (
-    <div key={wish.wishId} className="flex items-center gap-2">
+    <div key={wish.wishId} className={cn('flex items-center gap-2', rowClassName)}>
       <RowText
         name={wish.group.name}
         detail={formatLikes(wish.likeCount, wish.group.memberCount)}
@@ -203,9 +216,11 @@ export function WishRows({
 /** 누르면 약속 · 모먼트 상세로 가는 줄. 카드 안과 전체 보기 시트가 같이 써요 */
 export function RecordLinks({
   rows,
+  rowClassName = 'h-9',
   onOpen,
 }: {
   rows: (PlanRecord | MomentRecord)[]
+  rowClassName?: string
   onOpen: (record: PlanRecord | MomentRecord) => void
 }) {
   return rows.map((row) => (
@@ -213,7 +228,7 @@ export function RecordLinks({
       key={row.type === 'MOMENT' ? row.momentId : row.planId}
       type="button"
       onClick={() => onOpen(row)}
-      className="flex h-9 w-full items-center gap-1 text-left"
+      className={cn('flex w-full items-center gap-1 text-left', rowClassName)}
     >
       <RowText
         name={row.group.name}

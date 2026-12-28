@@ -145,7 +145,7 @@ const EMPTY: Record<ListTab, { icon: ReactNode; title: string; description: stri
   moment: {
     icon: <NoMomentArt className="size-24" />,
     title: '아직 모먼트가 없어요',
-    description: '약속에 다녀오면 함께 찍은 사진으로 모먼트가 만들어져요',
+    description: '약속에 다녀오면 함께 찍은 사진으로\n모먼트가 만들어져요',
   },
 }
 
