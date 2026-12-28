@@ -10,6 +10,8 @@ export interface BottomSheetProps {
   onClose?: () => void
   children: ReactNode
   title?: string
+  /** 제목 글자 크기. 기본 18px, sm 은 16px (modal) */
+  titleSize?: 'md' | 'sm'
   /** 제목 아래 안내 한 줄 (modal) */
   description?: string
   /** 제목 옆 ✕ 버튼 (modal) */
@@ -39,6 +41,7 @@ export function BottomSheet({
   onClose,
   children,
   title,
+  titleSize = 'md',
   description,
   showClose,
   footer,
@@ -136,7 +139,14 @@ export function BottomSheet({
       {title && !isDocked && (
         <header className="shrink-0 px-5 pb-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-title-3 min-w-0 flex-1 truncate">{title}</h2>
+            <h2
+              className={cn(
+                'min-w-0 flex-1 truncate',
+                titleSize === 'sm' ? 'text-body-1 font-bold' : 'text-title-3',
+              )}
+            >
+              {title}
+            </h2>
             {showClose && (
               <button
                 type="button"
