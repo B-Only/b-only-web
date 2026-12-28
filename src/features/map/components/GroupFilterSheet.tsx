@@ -1,4 +1,3 @@
-import { cn } from '@/shared/lib/cn'
 import type { Group } from '@/shared/types'
 import { BottomSheet } from '@/shared/ui'
 import { GroupAvatar } from './GroupAvatar'
@@ -24,10 +23,7 @@ export function GroupFilterSheet({
         type="button"
         aria-current={selectedId === id || undefined}
         onClick={() => onSelect(id)}
-        className={cn(
-          'text-body-2 rounded-button flex w-full items-center gap-2.5 px-2 py-1.5 text-left active:bg-gray-100',
-          selectedId === id ? 'bg-gray-100 font-bold' : 'font-medium',
-        )}
+        className="text-body-2 rounded-button flex h-12.5 w-full items-center gap-2.5 px-2 text-left font-medium active:bg-gray-100"
       >
         {id === null ? (
           <span
@@ -45,7 +41,7 @@ export function GroupFilterSheet({
   )
 
   return (
-    <BottomSheet open={open} onClose={onClose} title="볼 지도를 골라 주세요">
+    <BottomSheet open={open} onClose={onClose} title="볼 지도를 골라 주세요" titleSize="sm">
       {groups.length ? (
         <ul className="-mx-2">
           {row(null, '전체', null)}

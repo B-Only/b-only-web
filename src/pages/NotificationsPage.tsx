@@ -24,6 +24,7 @@ export default function NotificationsPage() {
   const showSkeleton = useDelayedFlag(!data && !isError)
 
   const items = data?.pages.flatMap((page) => page.items) ?? []
+  const onlyMessage = data ? !items.length : isError
 
   const open = ({ notificationId, isRead, target }: AppNotification) => {
     if (!isRead) read.mutate(notificationId)
@@ -70,19 +71,25 @@ export default function NotificationsPage() {
         back
         align="left"
         right={
-          items.length > 0 && (
+          data && (
             <button
               type="button"
-              disabled={!data?.pages[0].hasUnread}
+              disabled={!data.pages[0].hasUnread}
               onClick={() => readAll.mutate()}
-              className="text-caption h-11 shrink-0 px-3 whitespace-nowrap text-gray-700 disabled:text-gray-400"
+              className={cn(
+                'text-caption h-11 shrink-0 px-3 whitespace-nowrap text-gray-700',
+                items.length > 0 && 'disabled:text-gray-400',
+              )}
             >
               모두 읽음
             </button>
           )
         }
       />
-      <div className="px-5 pb-8">{content()}</div>
+      {/* 안내만 있을 때는 헤더 높이만큼 아래를 비워서 화면 한가운데에 와요 */}
+      <div className={onlyMessage ? 'flex flex-1 flex-col justify-center pb-14' : 'px-5 pb-8'}>
+        {content()}
+      </div>
     </>
   )
 }

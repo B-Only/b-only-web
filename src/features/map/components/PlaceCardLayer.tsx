@@ -20,6 +20,8 @@ const measureCardTop = (element: HTMLDivElement) => {
   }
 }
 
+const SHEET_ROW = 'h-14 border-b border-line' // 전체 목록 시트의 한 줄 (1-7-5-1, 1-10-1-1, 1-10-3-1)
+
 /** 열린 장소 카드와, 카드에서 여는 시트들. 지도 홈과 검색 지도가 같이 써요 */
 export function PlaceCardLayer({
   state,
@@ -70,12 +72,16 @@ export function PlaceCardLayer({
       )}
       {rowsCard && (
         <BottomSheet open onClose={allRows.close} title={rowsCard.place.name} showClose>
-          <div className="divide-line divide-y">
-            {rowsCard.type === 'wish' && <WishRows rows={rowsCard.rows} onLike={actions.onLike} />}
-            {(rowsCard.type === 'plan' || rowsCard.type === 'moment') && (
-              <RecordLinks rows={rowsCard.rows} onOpen={actions.onOpenRecord} />
-            )}
-          </div>
+          {rowsCard.type === 'wish' && (
+            <WishRows rows={rowsCard.rows} rowClassName={SHEET_ROW} onLike={actions.onLike} />
+          )}
+          {(rowsCard.type === 'plan' || rowsCard.type === 'moment') && (
+            <RecordLinks
+              rows={rowsCard.rows}
+              rowClassName={SHEET_ROW}
+              onOpen={actions.onOpenRecord}
+            />
+          )}
         </BottomSheet>
       )}
     </>

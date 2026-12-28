@@ -9,7 +9,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
-import { DEFAULT_ZOOM, SEOUL_CITY_HALL, type LatLng } from '../constants'
+import { DEFAULT_ZOOM, MIN_ZOOM, SEOUL_CITY_HALL, type LatLng } from '../constants'
 import { centerBelow, fitView, toLatLng, toPixel } from '../lib/mercator'
 import { useLastViewStore } from '../store'
 import type { MapViewProps } from './MapView'
@@ -21,7 +21,6 @@ import type { MapViewProps } from './MapView'
 type Project = (pos: LatLng) => { x: number; y: number }
 const DevMapContext = createContext<Project | null>(null)
 
-const MIN_ZOOM = 12
 const MAX_ZOOM = 20
 const GRID = 80
 

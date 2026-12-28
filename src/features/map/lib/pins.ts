@@ -10,6 +10,8 @@ export interface Pin {
   kind: PlaceCardType
   /** today = 오늘 만나는 약속(하늘색), locked = 공개 전 모먼트(자물쇠) */
   variant?: 'today' | 'locked'
+  /** 우리 모임이 저장한 곳인지. 저장 안 한 곳은 지도 홈에서도 이름을 보여줘요 (1-1-6) */
+  isSaved: boolean
   /** 카드가 2장 이상이면 오른쪽 위 검은 점 (지도-03) */
   hasDot: boolean
 }
@@ -59,27 +61,26 @@ export function toPin(entry: PlaceEntry, filter: MapFilter): Pin | null {
     place: entry.place,
     kind,
     variant: pinVariantOf(cards, kind),
+    isSaved: entry.records.length > 0,
     hasDot: cards.length > 1,
   }
 }
 
 /** 장소 목록 → 지도에 찍을 핀. 저장한 곳을 앞에, 일반 장소를 뒤에 넣어 주세요 */
 export function toPinSpots(entries: PlaceEntry[], filter: MapFilter): PinSpot[] {
-  const spots = new Map<string, { pin: Pin; saved: boolean }[]>()
+  const spots = new Map<string, Pin[]>()
   for (const entry of entries) {
     const pin = toPin(entry, filter)
     if (!pin) continue
     const key = spotKey(entry.place)
-    spots.set(key, [...(spots.get(key) ?? []), { pin, saved: entry.records.length > 0 }])
+    spots.set(key, [...(spots.get(key) ?? []), pin])
   }
 
   return [...spots].map(([key, items]) => {
-    const pins = items
-      .sort(
-        (a, b) =>
-          Number(b.saved) - Number(a.saved) || PIN_PRIORITY[b.pin.kind] - PIN_PRIORITY[a.pin.kind],
-      )
-      .map((item) => item.pin)
+    const pins = items.sort(
+      (a, b) =>
+        Number(b.isSaved) - Number(a.isSaved) || PIN_PRIORITY[b.kind] - PIN_PRIORITY[a.kind],
+    )
     const { lat, lng } = pins[0].place
     return {
       key,

@@ -11,7 +11,7 @@ import {
 import { cn } from '@/shared/lib/cn'
 import { useOnline } from '@/shared/lib/useOnline'
 import { ErrorState, OfflineArt, Skeleton, toast } from '@/shared/ui'
-import { DEFAULT_ZOOM, SEOUL_CITY_HALL, type LatLng, type MapBounds } from '../constants'
+import { DEFAULT_ZOOM, MIN_ZOOM, SEOUL_CITY_HALL, type LatLng, type MapBounds } from '../constants'
 import { centerBelow, fitView } from '../lib/mercator'
 import { useLastViewStore } from '../store'
 import { DevMap, DevMarker, useDevMap } from './DevMap'
@@ -121,6 +121,7 @@ function GoogleMap({
         mapId={MAP_ID}
         defaultCenter={lastView?.center ?? SEOUL_CITY_HALL}
         defaultZoom={lastView?.zoom ?? DEFAULT_ZOOM}
+        minZoom={MIN_ZOOM}
         gestureHandling="greedy" // 한 손가락으로 지도 이동
         disableDefaultUI // 구글 기본 버튼은 숨기고 우리 버튼을 써요
         clickableIcons={false} // 구글 자체 장소 아이콘은 눌리지 않게

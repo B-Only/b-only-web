@@ -42,9 +42,10 @@ function SearchResultMap({ query }: { query: string }) {
   const [fit, setFit] = useState<LatLng[]>()
   if (data && !fit) setFit([...data.saved.map((e) => e.place), ...data.others])
 
+  const noPins = isError || entries?.length === 0 // 지도 대신 안내만 보여줘요
   const bar = (
     <SearchBar
-      className="bg-bg shadow-float"
+      className={noPins ? 'bg-gray-100' : 'bg-bg shadow-float'}
       onBack={() => {
         // 검색 화면에서 왔으면 그 화면으로, 주소로 바로 왔으면 검색어를 채운 검색 화면으로
         if (window.history.state?.idx > 0) navigate(-1)
@@ -70,11 +71,12 @@ function SearchResultMap({ query }: { query: string }) {
     </SearchBar>
   )
 
-  if (isError || entries?.length === 0) {
+  if (noPins) {
     return (
       <div className="flex h-full flex-col px-6 pt-4">
         {bar}
-        <div className="pt-16">
+        {/* 위쪽 막대 높이만큼 아래를 비워서 화면 한가운데에 와요 */}
+        <div className="flex flex-1 flex-col justify-center pb-15">
           {isError ? (
             <ErrorState onRetry={() => search.refetch()} retrying={search.isFetching} />
           ) : (

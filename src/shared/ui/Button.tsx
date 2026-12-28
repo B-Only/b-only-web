@@ -17,7 +17,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClass: Record<Variant, string> = {
   primary:
-    'bg-blue-normal-hover text-primary-foreground active:bg-blue-normal-active disabled:bg-primary-disabled',
+    'bg-blue-normal-hover text-primary-foreground active:bg-blue-normal-active disabled:bg-primary-disabled aria-busy:disabled:bg-primary', // 처리 중에는 흐려지지 않아요 (1-7-7a)
   /** 장소 카드의 주 버튼 */
   cta: 'bg-primary text-primary-foreground active:bg-blue-normal-hover disabled:bg-gray-200 disabled:text-gray-500',
   secondary: 'bg-gray-100 text-gray-900 active:bg-gray-200 disabled:opacity-40',
