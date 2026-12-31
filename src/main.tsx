@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 import { Providers } from '@/app/Providers'
 import { router } from '@/app/router'
+import { Splash } from '@/app/Splash'
 import { useAuthStore } from '@/features/auth/store'
 import { setUnauthorizedHandler } from '@/shared/api/client'
 import '@/shared/styles/index.css'
@@ -25,6 +26,7 @@ enableMocking().then(() => {
     <StrictMode>
       <Providers>
         <RouterProvider router={router} />
+        <Splash />
       </Providers>
     </StrictMode>,
   )
