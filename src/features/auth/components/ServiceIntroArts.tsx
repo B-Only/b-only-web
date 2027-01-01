@@ -1,12 +1,12 @@
 import type { SVGProps } from 'react'
 
 /**
- * 서비스 소개 그림 3개 (피그마 "디자인 최종" 0-2 원본).
- * 세 그림 모두 피그마 화면에서 같은 영역을 잘라 써서, 넘길 때 위치가 흔들리지 않아요.
+ * 서비스 소개 그림 3개 (피그마 "디자인 최종" 0-2 원본)
+ * 위치 고정을 위해 세 그림 모두 같은 영역 사용
  */
 const VIEW_BOX = '46 270 284 230'
 
-/** 핀 안의 두 사람. 피그마의 가장 큰 핀을 (0, 0) 기준으로 옮긴 그림이에요 */
+/** 핀 안의 두 사람 아이콘. (0, 0) 기준 */
 const People = () => (
   <g transform="translate(-216.943 -389.811)" fill="#111111">
     <ellipse cx="213.168" cy="386.609" rx="2.427" ry="2.402" />
@@ -67,7 +67,7 @@ export const MapArt = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 )
 
-/** 되는 사람이 많은 날일수록 진해요 */
+/** 되는 사람이 많을수록 진한 색 */
 const DAYS = [
   { day: 25, color: '#F2F2F2' },
   { day: 26, color: '#E4E9FE' },
@@ -92,7 +92,7 @@ export const DaysArt = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 )
 
-/** 뒤에서부터 앞으로 겹쳐요 */
+/** 뒤쪽 카드부터 순서대로 */
 const CARDS = [
   { x: 245.279, y: 324, rotate: 40, color: '#EDF0FE' },
   { x: 200.876, y: 310.301, rotate: 20, color: '#E4E9FE' },
