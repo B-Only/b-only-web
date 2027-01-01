@@ -21,7 +21,7 @@ export function ProfileForm() {
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(e) => {
         e.preventDefault()
-        navigate('/signup/done')
+        navigate('/signup/done', { replace: true })
       }}
     >
       <SignupHeader onBack={() => navigate(-1)} />

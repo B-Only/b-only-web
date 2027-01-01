@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { ProfileForm } from '@/features/auth/components/ProfileForm'
+import { SignupDone } from '@/features/auth/components/SignupDone'
 import { TermDetail } from '@/features/auth/components/TermDetail'
 import { TermsAgreement } from '@/features/auth/components/TermsAgreement'
 import { signupTokenStorage } from '@/features/auth/store'
@@ -16,9 +17,10 @@ export function SignupPage() {
         <Route index element={<TermsAgreement />} />
         <Route path="terms/:type" element={<TermDetail />} />
         <Route path="profile" element={<ProfileForm />} />
+        <Route path="done" element={<SignupDone />} />
         <Route
-          path="done"
-          element={<Placeholder title="가입 완료" owner="C" features="가입-04" back />}
+          path="permission"
+          element={<Placeholder title="권한 안내" owner="C" features="가입-05" />}
         />
         <Route path="*" element={<Navigate to="/signup" replace />} />
       </Routes>
