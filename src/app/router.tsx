@@ -4,6 +4,7 @@ import { Placeholder } from '@/pages/Placeholder'
 import { PlainLayout, RequireAuth, TabLayout } from './layouts'
 import { LoginPage } from '@/pages/LoginPage'
 import { KakaoCallbackPage } from '@/pages/KakaoCallbackPage'
+import { SignupPage } from '@/pages/SignupPage'
 
 // oxlint-disable-next-line react/only-export-components -- 라우터 파일은 컴포넌트를 내보내지 않아요
 const DevUiPage = lazy(() => import('@/pages/DevUiPage'))
@@ -22,10 +23,7 @@ export const router = createBrowserRouter([
         element: <LoginPage />,
       },
       { path: '/oauth/kakao', element: <KakaoCallbackPage /> },
-      {
-        path: '/signup/*',
-        element: <Placeholder title="가입" owner="C" features="가입-03 ~ 05" />,
-      },
+      { path: '/signup/*', element: <SignupPage /> },
       {
         path: '/i/:code',
         element: <Placeholder title="초대" owner="C" features="모임-03 · 공통-01" />,
