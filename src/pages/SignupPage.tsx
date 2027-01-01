@@ -1,5 +1,5 @@
-// 가입 화면들을 모아두는 곳
 import { Navigate, Route, Routes } from 'react-router'
+import { ProfileForm } from '@/features/auth/components/ProfileForm'
 import { TermDetail } from '@/features/auth/components/TermDetail'
 import { TermsAgreement } from '@/features/auth/components/TermsAgreement'
 import { signupTokenStorage } from '@/features/auth/store'
@@ -15,9 +15,10 @@ export function SignupPage() {
       <Routes>
         <Route index element={<TermsAgreement />} />
         <Route path="terms/:type" element={<TermDetail />} />
+        <Route path="profile" element={<ProfileForm />} />
         <Route
-          path="profile"
-          element={<Placeholder title="프로필 만들기" owner="C" features="가입-04" back />}
+          path="done"
+          element={<Placeholder title="가입 완료" owner="C" features="가입-04" back />}
         />
         <Route path="*" element={<Navigate to="/signup" replace />} />
       </Routes>
