@@ -4,12 +4,14 @@ import { cleanName, cleanStatus, NAME_MAX, STATUS_MAX } from '@/features/auth/pr
 import { useSignupStore } from '@/features/auth/signupStore'
 import { Button } from '@/shared/ui'
 import { ProfileField } from './ProfileField'
+import { ProfilePhoto } from './ProfilePhoto'
 import { SignupHeader } from './SignupHeader'
 
 /** 프로필 만들기. 가입-04 · 피그마 0-4 */
 export function ProfileForm() {
   const navigate = useNavigate()
-  const { agreedTermIds, name, statusMessage, setName, setStatusMessage } = useSignupStore()
+  const { agreedTermIds, name, statusMessage, photoUrl, setName, setStatusMessage, setPhoto } =
+    useSignupStore()
 
   // 약관 동의 없이 들어온 경우 (새로고침 포함)
   if (agreedTermIds.length === 0) return <Navigate to="/signup" replace />
@@ -27,12 +29,9 @@ export function ProfileForm() {
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-3">
         <h1 className="text-title-2 text-center">친구들에게 보일 프로필을 만들어요</h1>
 
-        {/* 기본 프로필 그림 */}
-        <svg viewBox="0 0 96 96" aria-hidden className="mx-auto mt-6 size-24 rounded-full">
-          <rect width="96" height="96" className="fill-gray-300" />
-          <circle cx="48" cy="44" r="18" fill="white" />
-          <ellipse cx="48" cy="92" rx="32" ry="24" fill="white" />
-        </svg>
+        <div className="mt-6">
+          <ProfilePhoto photoUrl={photoUrl} onChange={setPhoto} />
+        </div>
 
         <div className="mt-8 flex flex-col gap-6 pb-4">
           <ProfileField

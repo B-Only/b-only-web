@@ -6,16 +6,27 @@ interface SignupState {
   agreedTermIds: number[]
   name: string
   statusMessage: string
+  photo: Blob | null
+  /** 화면 표시용 사진 주소 */
+  photoUrl: string | null
   setAgreedTermIds: (ids: number[]) => void
   setName: (name: string) => void
   setStatusMessage: (statusMessage: string) => void
+  setPhoto: (photo: Blob | null) => void
 }
 
-export const useSignupStore = create<SignupState>((set) => ({
+export const useSignupStore = create<SignupState>((set, get) => ({
   agreedTermIds: [],
   name: '',
   statusMessage: '',
+  photo: null,
+  photoUrl: null,
   setAgreedTermIds: (ids) => set({ agreedTermIds: ids }),
   setName: (name) => set({ name }),
   setStatusMessage: (statusMessage) => set({ statusMessage }),
+  setPhoto: (photo) => {
+    const { photoUrl } = get()
+    if (photoUrl) URL.revokeObjectURL(photoUrl)
+    set({ photo, photoUrl: photo && URL.createObjectURL(photo) })
+  },
 }))
