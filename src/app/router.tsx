@@ -5,6 +5,8 @@ import { PlainLayout, RequireAuth, TabLayout } from './layouts'
 
 // oxlint-disable-next-line react/only-export-components -- 라우터 파일은 컴포넌트를 내보내지 않아요
 const DevUiPage = lazy(() => import('@/pages/DevUiPage'))
+// oxlint-disable-next-line react/only-export-components
+const MapPage = lazy(() => import('@/pages/MapPage')) // 구글 지도 코드는 지도 화면을 열 때 불러와요
 
 /**
  * 라우트 주소 (컨벤션 문서 12번)
@@ -38,7 +40,11 @@ export const router = createBrowserRouter([
           { path: '/', element: <Navigate to="/map" replace /> }, // TODO(C): 공통-01 진입 분기
           {
             path: '/map',
-            element: <Placeholder title="지도" owner="A" features="지도-01 ~ 08 · 위시-01" />,
+            element: (
+              <Suspense>
+                <MapPage />
+              </Suspense>
+            ),
           },
           { path: '/chats', element: <Placeholder title="채팅" owner="B" features="채팅-01" /> },
           {

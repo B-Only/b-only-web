@@ -30,7 +30,7 @@ export type PlaceCategory = 'FOOD' | 'CAFE' | 'CULTURE' | 'PLAY' | 'ETC'
 
 /**
  * 장소. 백엔드에 제안한 모양이에요 (확정 전).
- * 데이터 출처(소상공인 · 카카오 · 구글)가 백엔드와 확정되면 맞춰 고쳐요.
+ * 데이터 출처(소상공인 상가정보 → 우리 DB)가 백엔드와 확정되면 맞춰 고쳐요.
  */
 export interface Place {
   placeId: number // 우리 DB의 장소 ID
