@@ -9,8 +9,10 @@ export interface ProfileFieldProps {
   placeholder: string
   value: string
   max: number
-  /** 못 쓰는 글자 제거 */
+  /** 입력 중 못 쓰는 글자 제거 */
   clean: (text: string) => string
+  /** 입력이 끝났을 때 정리 */
+  finish: (text: string) => string
   onChange: (value: string) => void
 }
 
@@ -22,6 +24,7 @@ export function ProfileField({
   value,
   max,
   clean,
+  finish,
   onChange,
 }: ProfileFieldProps) {
   const id = useId()
@@ -44,7 +47,7 @@ export function ProfileField({
             onChange(isComposing ? e.target.value : clean(e.target.value))
           }}
           onCompositionEnd={(e) => onChange(clean(e.currentTarget.value))}
-          onBlur={() => onChange(clean(value).trimEnd())}
+          onBlur={() => onChange(finish(value))}
           className="text-body-1 placeholder:text-text-tertiary h-full min-w-0 flex-1 bg-transparent outline-none"
         />
         <span className="text-caption-1 text-text-tertiary shrink-0">

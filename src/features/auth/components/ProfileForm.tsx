@@ -2,7 +2,14 @@ import type { FormEvent } from 'react'
 import { Navigate, useBlocker, useNavigate } from 'react-router'
 import { useSignupMutation } from '@/features/auth/api/signup'
 import { hasAgreedRequired, useTermsQuery } from '@/features/auth/api/terms'
-import { cleanName, cleanStatus, NAME_MAX, STATUS_MAX } from '@/features/auth/profileText'
+import {
+  cleanName,
+  cleanStatus,
+  finishName,
+  finishStatus,
+  NAME_MAX,
+  STATUS_MAX,
+} from '@/features/auth/profileText'
 import { useSignupStore } from '@/features/auth/signupStore'
 import { signupTokenStorage, useAuthStore } from '@/features/auth/store'
 import { ApiError } from '@/shared/api/types'
@@ -39,8 +46,8 @@ export function ProfileForm() {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     const input = {
-      name: cleanName(name).trimEnd(),
-      statusMessage: cleanStatus(statusMessage).trimEnd(),
+      name: finishName(name),
+      statusMessage: finishStatus(statusMessage),
       photo,
       agreedTermIds,
     }
@@ -83,6 +90,7 @@ export function ProfileForm() {
               value={name}
               max={NAME_MAX}
               clean={cleanName}
+              finish={finishName}
               onChange={setName}
             />
             <ProfileField
@@ -92,13 +100,14 @@ export function ProfileForm() {
               value={statusMessage}
               max={STATUS_MAX}
               clean={cleanStatus}
+              finish={finishStatus}
               onChange={setStatusMessage}
             />
           </div>
         </div>
 
         <div className="shrink-0 px-6 pt-3">
-          <Button type="submit" fullWidth disabled={!cleanName(name) || !isAgreed}>
+          <Button type="submit" fullWidth disabled={!finishName(name) || !isAgreed}>
             {isPending ? (
               <>
                 <Spinner className="size-4" /> 가입 중
