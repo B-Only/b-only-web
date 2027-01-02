@@ -67,6 +67,7 @@ export function CreateGroup() {
               placeholder="모임 이름을 입력해 주세요"
               value={name}
               max={GROUP_NAME_MAX}
+              limitMessage={`모임 이름은 ${GROUP_NAME_MAX}자까지 쓸 수 있어요`}
               clean={cleanGroupName}
               finish={finishGroupName}
               onChange={setName}
