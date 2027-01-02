@@ -7,9 +7,9 @@ import { signupTokenStorage, useAuthStore } from '@/features/auth/store'
 import { ApiError } from '@/shared/api/types'
 import { failMessage } from '@/shared/lib/text'
 import { Button, Spinner, toast } from '@/shared/ui'
-import { ProfileField } from './ProfileField'
-import { ProfilePhoto } from './ProfilePhoto'
-import { SignupHeader } from './SignupHeader'
+import { ProfileField } from '@/features/auth/components/ProfileField'
+import { ProfilePhoto } from '@/features/auth/components/ProfilePhoto'
+import { SignupHeader } from '@/features/auth/components/SignupHeader'
 
 /** 프로필 만들기. 가입-04 · 피그마 0-4 */
 export function ProfileForm() {

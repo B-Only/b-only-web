@@ -1,7 +1,7 @@
 // 사진 위치 조정 화면
 import { useRef, useState, type PointerEvent } from 'react'
-import { Overlay } from './Overlay'
-import { toast } from './toast'
+import { Overlay } from '@/shared/ui/Overlay'
+import { toast } from '@/shared/ui/toast'
 
 /** 잘라낸 사진 크기 (px) */
 const OUTPUT_SIZE = 512
@@ -84,6 +84,7 @@ export function PhotoCropper({ src, onCancel, onDone }: PhotoCropperProps) {
     canvas.toBlob((blob) => (blob ? onDone(blob) : handleError()), 'image/jpeg', 0.9)
   }
 
+  // 안전 영역은 기기마다 달라 임의값 사용
   return (
     <Overlay>
       <div
@@ -127,7 +128,7 @@ export function PhotoCropper({ src, onCancel, onDone }: PhotoCropperProps) {
                 : { visibility: 'hidden' }
             }
           />
-          {/* 원 바깥을 어둡게 */}
+          {/* 원 바깥을 어둡게. 화면을 다 덮는 그림자라 임의값 사용 */}
           <div
             ref={circleRef}
             className="pointer-events-none relative aspect-square w-5/6 rounded-full shadow-[0_0_0_100vmax_rgb(0_0_0/0.6)]"

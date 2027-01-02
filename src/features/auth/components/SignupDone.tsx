@@ -26,6 +26,7 @@ export function SignupDone() {
   // 프로필 입력 없이 들어온 경우 (새로고침 포함)
   if (!hasName) return <Navigate to="/signup" replace />
 
+  // 화면 높이에 맞춘 간격이라 임의값 사용
   return (
     <div role="status" className="mt-[29dvh] flex flex-col items-center gap-7">
       <svg

@@ -1,11 +1,12 @@
+// 약관 동의 화면
 import { useNavigate } from 'react-router'
 import { useTermsQuery } from '@/features/auth/api/terms'
 import { useSignupStore } from '@/features/auth/signupStore'
 import { signupTokenStorage } from '@/features/auth/store'
 import { useDelayedFlag } from '@/shared/lib/useDelayedFlag'
 import { Button, ErrorState, Skeleton } from '@/shared/ui'
-import { SignupHeader } from './SignupHeader'
-import { TermCheckbox } from './TermCheckbox'
+import { SignupHeader } from '@/features/auth/components/SignupHeader'
+import { TermCheckbox } from '@/features/auth/components/TermCheckbox'
 
 /** 약관 동의. 가입-03 · 피그마 0-3 */
 export function TermsAgreement() {

@@ -16,6 +16,7 @@ export function SignupPage() {
   const canEnter = isAfterSignup ? isLoggedIn : Boolean(signupTokenStorage.get())
   if (!canEnter) return <Navigate to="/login" replace />
 
+  // 안전 영역은 기기마다 달라 임의값 사용
   return (
     <div className="flex min-h-0 flex-1 flex-col pt-[env(safe-area-inset-top)] pb-[max(2rem,env(safe-area-inset-bottom))]">
       <Routes>

@@ -1,7 +1,7 @@
 import { delay, http } from 'msw'
 import type { KakaoLoginResult } from '@/features/auth/api/kakaoLogin'
-import { mockTerms } from './terms'
-import { apiUrl, fail, ok } from './utils'
+import { mockTerms } from '@/mocks/terms'
+import { apiUrl, fail, ok } from '@/mocks/utils'
 
 /** true: 신규 회원(가입), false: 기존 회원(지도) */
 const IS_NEW_USER = true

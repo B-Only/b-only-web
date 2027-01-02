@@ -4,7 +4,7 @@ import { useTermsQuery } from '@/features/auth/api/terms'
 import { cn } from '@/shared/lib/cn'
 import { useDelayedFlag } from '@/shared/lib/useDelayedFlag'
 import { ErrorState, Skeleton } from '@/shared/ui'
-import { SignupHeader } from './SignupHeader'
+import { SignupHeader } from '@/features/auth/components/SignupHeader'
 
 /** 목록 제목(알림 받기)과 상세 제목이 다름 */
 const MARKETING_TITLE = '이벤트 · 혜택 알림 수신 동의'

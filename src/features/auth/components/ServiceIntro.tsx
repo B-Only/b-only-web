@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { Button, Spinner } from '@/shared/ui'
-import { DaysArt, MapArt, MomentArt } from './ServiceIntroArts'
+import { DaysArt, MapArt, MomentArt } from '@/features/auth/components/ServiceIntroArts'
 
 const STEPS = [
   { subtitle: '같이 가고 싶은 곳은', title: '우리만의 지도에 함께 담아요', Art: MapArt },
@@ -31,6 +31,7 @@ export function ServiceIntro({
   const [step, setStep] = useState(startAtLast ? LAST_STEP : 0)
   const { subtitle, title, Art } = STEPS[step]
 
+  // 안전 영역은 기기마다 달라 임의값 사용
   return (
     <div className="flex min-h-0 flex-1 flex-col pt-[env(safe-area-inset-top)] pb-[max(2rem,env(safe-area-inset-bottom))]">
       <div className="flex h-11 shrink-0 items-center px-2">
@@ -71,6 +72,7 @@ export function ServiceIntro({
         </div>
       </div>
 
+      {/* 화면 높이에 맞춘 간격이라 임의값 사용 */}
       <div
         key={`art-${step}`}
         className={cn('mt-[9dvh] flex min-h-0 flex-1 items-start justify-center px-11', FADE_IN)}
