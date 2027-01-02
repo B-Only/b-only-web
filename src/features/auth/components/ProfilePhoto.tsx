@@ -5,6 +5,8 @@ import { PhotoCropper, toast } from '@/shared/ui'
 const MAX_SIZE = 20 * 1024 * 1024
 
 export interface ProfilePhotoProps {
+  /** 버튼 설명 (화면 낭독기용) */
+  label?: string
   /** 고른 사진 주소. 없으면 기본 그림 */
   photoUrl: string | null
   /** null이면 기본 이미지로 변경 */
@@ -12,7 +14,11 @@ export interface ProfilePhotoProps {
 }
 
 /** 프로필 사진 선택. 가입-04 · 피그마 0-4 */
-export function ProfilePhoto({ photoUrl, onChange }: ProfilePhotoProps) {
+export function ProfilePhoto({
+  label = '프로필 사진 선택',
+  photoUrl,
+  onChange,
+}: ProfilePhotoProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   /** 위치 조정 중인 사진 */
   const [cropSrc, setCropSrc] = useState<string | null>(null)
@@ -38,7 +44,7 @@ export function ProfilePhoto({ photoUrl, onChange }: ProfilePhotoProps) {
     <div className="flex flex-col items-center">
       <button
         type="button"
-        aria-label="프로필 사진 선택"
+        aria-label={label}
         onClick={() => inputRef.current?.click()}
         className="relative size-24"
       >

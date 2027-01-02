@@ -29,12 +29,12 @@ export const cleanName = (text: string) => {
 /** 이름 입력 끝: 남은 아래아와 맨 뒤 공백 제거 */
 export const finishName = (text: string) => cut(cleanName(text).replace(ARAEA, ''), NAME_MAX).trim()
 
-/** 상태 메시지 입력 중: 줄바꿈 · 안 보이는 글자 · 맨 앞 공백 제거. \u200D는 이모지 조합용이라 유지 */
-export const cleanStatus = (text: string) =>
-  cut(
-    text.replace(/(?!\u200D)\p{C}|[\u115F\u1160\u3164\uFFA0\u2800]/gu, '').trimStart(),
-    STATUS_MAX,
-  )
+/** 줄바꿈 · 안 보이는 글자 · 맨 앞 공백 제거. \u200D는 이모지 조합용이라 유지 */
+export const cleanText = (text: string, max: number) =>
+  cut(text.replace(/(?!\u200D)\p{C}|[\u115F\u1160\u3164\uFFA0\u2800]/gu, '').trimStart(), max)
+
+/** 상태 메시지 입력 중 */
+export const cleanStatus = (text: string) => cleanText(text, STATUS_MAX)
 
 /** 상태 메시지 입력 끝: 맨 뒤 공백 제거 */
 export const finishStatus = (text: string) => cleanStatus(text).trimEnd()

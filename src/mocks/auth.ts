@@ -1,5 +1,6 @@
 import { delay, http } from 'msw'
 import type { KakaoLoginResult } from '@/features/auth/api/kakaoLogin'
+import type { User } from '@/shared/types'
 import { mockTerms } from '@/mocks/terms'
 import { apiUrl, fail, ok } from '@/mocks/utils'
 
@@ -8,6 +9,9 @@ const IS_NEW_USER = true
 
 /** true: 가입 실패 확인용 */
 const IS_SIGNUP_FAIL = false
+
+/** 내 정보. 가입하면 입력한 이름으로 바뀜 */
+const me: User = { id: 'u1', name: '민지', profileImageUrl: null }
 
 export const authHandlers = [
   http.post(apiUrl('/auth/kakao'), async () => {
@@ -28,9 +32,16 @@ export const authHandlers = [
     return ok({ imageKey: 'profile/mock.jpg', imageUrl: '' })
   }),
 
-  http.post(apiUrl('/auth/signup'), async () => {
+  http.get(apiUrl('/users/me'), async () => {
+    await delay(300)
+    return ok(me)
+  }),
+
+  http.post(apiUrl('/auth/signup'), async ({ request }) => {
+    const { name } = (await request.json()) as { name: string }
     await delay(800)
     if (IS_SIGNUP_FAIL) return fail('MOCK500', '가입 실패', 500)
+    me.name = name
     return ok({ userId: 1, accessToken: 'mock-access', refreshToken: 'mock-refresh' })
   }),
 ]
