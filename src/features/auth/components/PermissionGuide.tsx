@@ -59,15 +59,15 @@ export function PermissionGuide() {
 
   const handleConfirm = async () => {
     setIsAsking(true)
-    await askLocation()
-    await askNotification()
+    // 클릭 직후에만 알림 팝업을 허용하는 브라우저(사파리)가 있어 동시에 요청
+    await Promise.all([askLocation(), askNotification()])
     navigate(NEXT_PATH, { replace: true })
   }
 
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto px-6.5 pt-9">
-        <h1 className="text-xl font-bold whitespace-pre-line">
+        <h1 className="text-title-1 whitespace-pre-line">
           {'편하게 앱 이용을 위해\n권한을 허용해 주세요'}
         </h1>
         <p className="text-body-3 text-text-tertiary mt-2">허용하지 않아도 비온리를 쓸 수 있어요</p>

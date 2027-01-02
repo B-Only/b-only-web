@@ -1,6 +1,6 @@
 // 약관 동의 화면
 import { useNavigate } from 'react-router'
-import { useTermsQuery } from '@/features/auth/api/terms'
+import { hasAgreedRequired, useTermsQuery } from '@/features/auth/api/terms'
 import { useSignupStore } from '@/features/auth/signupStore'
 import { signupTokenStorage } from '@/features/auth/store'
 import { useDelayedFlag } from '@/shared/lib/useDelayedFlag'
@@ -17,7 +17,7 @@ export function TermsAgreement() {
 
   const isAgreed = (termId: number) => agreedTermIds.includes(termId)
   const isAllAgreed = terms?.every((t) => isAgreed(t.termId)) ?? false
-  const canGoNext = terms?.every((t) => !t.required || isAgreed(t.termId)) ?? false
+  const canGoNext = hasAgreedRequired(terms, agreedTermIds)
 
   // 뒤로 가면 카카오 로그인부터 다시 시작
   const handleBack = () => {
@@ -68,7 +68,7 @@ export function TermsAgreement() {
             <p className="text-caption-1 text-text-tertiary mt-5">B-Only</p>
             <ul>
               {terms.map((term) => (
-                <li key={term.termId} className="flex h-10 items-center">
+                <li key={term.termId} className="flex h-11 items-center">
                   <TermCheckbox
                     checked={isAgreed(term.termId)}
                     onChange={() => handleToggle(term.termId)}
@@ -81,7 +81,7 @@ export function TermsAgreement() {
                       type="button"
                       aria-label={`${term.title} 자세히 보기`}
                       onClick={() => navigate(`/signup/terms/${term.type}`)}
-                      className="text-text-tertiary flex size-10 items-center justify-end"
+                      className="text-text-tertiary flex size-11 items-center justify-end"
                     >
                       <svg viewBox="0 0 24 24" fill="none" aria-hidden className="size-5">
                         <path

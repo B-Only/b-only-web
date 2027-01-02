@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react'
 import { Navigate, useBlocker, useNavigate } from 'react-router'
 import { useSignupMutation } from '@/features/auth/api/signup'
+import { hasAgreedRequired, useTermsQuery } from '@/features/auth/api/terms'
 import { cleanName, cleanStatus, NAME_MAX, STATUS_MAX } from '@/features/auth/profileText'
 import { useSignupStore } from '@/features/auth/signupStore'
 import { signupTokenStorage, useAuthStore } from '@/features/auth/store'
@@ -16,6 +17,7 @@ export function ProfileForm() {
   const navigate = useNavigate()
   const login = useAuthStore((s) => s.login)
   const { mutate: signup, isPending } = useSignupMutation()
+  const { data: terms } = useTermsQuery()
   const {
     agreedTermIds,
     name,
@@ -30,8 +32,9 @@ export function ProfileForm() {
   // 가입 중에는 뒤로 가기 막기
   useBlocker(({ historyAction }) => isPending && historyAction === 'POP')
 
-  // 약관 동의 없이 들어온 경우 (새로고침 포함)
-  if (agreedTermIds.length === 0) return <Navigate to="/signup" replace />
+  // 필수 약관 동의 없이 들어온 경우 (새로고침 포함)
+  const isAgreed = hasAgreedRequired(terms, agreedTermIds)
+  if (agreedTermIds.length === 0 || (terms && !isAgreed)) return <Navigate to="/signup" replace />
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -95,7 +98,7 @@ export function ProfileForm() {
         </div>
 
         <div className="shrink-0 px-6 pt-3">
-          <Button type="submit" fullWidth disabled={!cleanName(name)}>
+          <Button type="submit" fullWidth disabled={!cleanName(name) || !isAgreed}>
             {isPending ? (
               <>
                 <Spinner className="size-4" /> 가입 중

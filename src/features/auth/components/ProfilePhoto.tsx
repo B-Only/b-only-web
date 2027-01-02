@@ -74,7 +74,7 @@ export function ProfilePhoto({ photoUrl, onChange }: ProfilePhotoProps) {
         <button
           type="button"
           onClick={() => onChange(null)}
-          className="text-caption-1 text-text-tertiary px-3 py-2"
+          className="text-caption-1 text-text-tertiary h-11 px-3"
         >
           기본 이미지로 변경
         </button>

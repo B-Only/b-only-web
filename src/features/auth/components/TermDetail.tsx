@@ -1,7 +1,7 @@
-import dayjs from 'dayjs'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { useTermsQuery } from '@/features/auth/api/terms'
 import { cn } from '@/shared/lib/cn'
+import { formatEffectiveDay } from '@/shared/lib/date'
 import { useDelayedFlag } from '@/shared/lib/useDelayedFlag'
 import { ErrorState, Skeleton } from '@/shared/ui'
 import { SignupHeader } from '@/features/auth/components/SignupHeader'
@@ -32,12 +32,12 @@ export function TermDetail() {
           <span
             className={cn(
               'rounded px-2 py-0.5 font-semibold',
-              term.required ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-600',
+              term.required ? 'bg-warning/15 text-warning' : 'bg-gray-100 text-gray-600',
             )}
           >
             {term.required ? '필수' : '선택'}
           </span>
-          시행일 {dayjs(term.effectiveAt).format('YYYY.MM.DD')} · 버전 {term.version}
+          시행일 {formatEffectiveDay(term.effectiveAt)} · 버전 {term.version}
         </div>
       )}
 

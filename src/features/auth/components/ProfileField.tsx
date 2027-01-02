@@ -45,7 +45,7 @@ export function ProfileField({
           }}
           onCompositionEnd={(e) => onChange(clean(e.currentTarget.value))}
           onBlur={() => onChange(clean(value).trimEnd())}
-          className="text-body-1 placeholder:text-text-tertiary min-w-0 flex-1 bg-transparent outline-none"
+          className="text-body-1 placeholder:text-text-tertiary h-full min-w-0 flex-1 bg-transparent outline-none"
         />
         <span className="text-caption-1 text-text-tertiary shrink-0">
           {Math.min(countChars(value), max)}/{max}
