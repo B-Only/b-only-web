@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { CreateGroup } from '@/features/group/components/CreateGroup'
+import { JoinByCode } from '@/features/group/components/JoinByCode'
 import { StartGroup } from '@/features/group/components/StartGroup'
-import { Placeholder } from '@/pages/Placeholder'
 
 /** 모임 시작 화면 모음. 모임-01 ~ 03 */
 export function GroupPage() {
@@ -11,10 +11,7 @@ export function GroupPage() {
       <Routes>
         <Route path="start" element={<StartGroup />} />
         <Route path="new" element={<CreateGroup />} />
-        <Route
-          path="join"
-          element={<Placeholder title="초대 코드 입력" owner="C" features="모임-02" back />}
-        />
+        <Route path="join" element={<JoinByCode />} />
         <Route path="*" element={<Navigate to="/groups/start" replace />} />
       </Routes>
     </div>
