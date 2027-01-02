@@ -1,10 +1,13 @@
 import { delay, http } from 'msw'
 import type { KakaoLoginResult } from '@/features/auth/api/kakaoLogin'
 import type { Term } from '@/features/auth/api/terms'
-import { apiUrl, ok } from './utils'
+import { apiUrl, fail, ok } from './utils'
 
 /** true: 신규 회원(가입), false: 기존 회원(지도) */
 const IS_NEW_USER = true
+
+/** true: 가입 실패 확인용 */
+const IS_SIGNUP_FAIL = false
 
 /** 임시 약관. 실제 내용은 백엔드에서 받음 */
 const SAMPLE_CONTENT = `제1조 (목적)
@@ -63,5 +66,16 @@ export const authHandlers = [
   http.get(apiUrl('/terms'), async () => {
     await delay(500)
     return ok(terms)
+  }),
+
+  http.post(apiUrl('/images'), async () => {
+    await delay(500)
+    return ok({ imageKey: 'profile/mock.jpg', imageUrl: '' })
+  }),
+
+  http.post(apiUrl('/auth/signup'), async () => {
+    await delay(800)
+    if (IS_SIGNUP_FAIL) return fail('MOCK500', '가입 실패', 500)
+    return ok({ userId: 1, accessToken: 'mock-access', refreshToken: 'mock-refresh' })
   }),
 ]

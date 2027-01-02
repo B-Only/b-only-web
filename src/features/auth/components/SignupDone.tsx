@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, useBlocker, useNavigate } from 'react-router'
 import { useSignupStore } from '@/features/auth/signupStore'
+import { signupTokenStorage } from '@/features/auth/store'
 
 /** 자동으로 넘어가는 시간 (ms) */
 const AUTO_NEXT = 1500
@@ -12,6 +13,9 @@ export function SignupDone() {
 
   // 브라우저 뒤로 가기 막기
   useBlocker(({ historyAction }) => historyAction === 'POP')
+
+  // 가입이 끝나 임시 토큰 삭제
+  useEffect(() => signupTokenStorage.clear(), [])
 
   useEffect(() => {
     if (!hasName) return
