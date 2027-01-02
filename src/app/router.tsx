@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { Placeholder } from '@/pages/Placeholder'
 import { PlainLayout, RequireAuth, TabLayout } from './layouts'
+import { LoginPage } from '@/pages/LoginPage'
 
 // oxlint-disable-next-line react/only-export-components -- 라우터 파일은 컴포넌트를 내보내지 않아요
 const DevUiPage = lazy(() => import('@/pages/DevUiPage'))
@@ -17,7 +18,7 @@ export const router = createBrowserRouter([
       // C · 시작
       {
         path: '/login',
-        element: <Placeholder title="로그인" owner="C" features="가입-01 · 가입-02" />,
+        element: <LoginPage />,
       },
       {
         path: '/signup/*',
