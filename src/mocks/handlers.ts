@@ -1,6 +1,7 @@
 import { delay, http } from 'msw'
 import type { Group, User } from '@/shared/types'
 import { authHandlers } from '@/mocks/auth'
+import { groupHandlers } from '@/mocks/group'
 import { apiUrl, ok } from './utils'
 
 /**
@@ -18,6 +19,7 @@ const groups: Group[] = [
 
 export const handlers = [
   ...authHandlers,
+  ...groupHandlers,
 
   http.get(apiUrl('/me'), async () => {
     await delay(400)
