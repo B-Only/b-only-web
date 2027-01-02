@@ -18,6 +18,9 @@ export const queryKeys = {
   chatRooms: () => ['chatRooms'] as const,
   messages: (groupId: string) => ['messages', groupId] as const,
 
+  // C · 가입
+  terms: () => ['terms'] as const,
+
   // C · 모먼트
   moments: (groupId: string | 'all') => ['moments', groupId] as const,
   moment: (momentId: string) => ['moment', momentId] as const,

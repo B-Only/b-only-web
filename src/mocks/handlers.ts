@@ -1,6 +1,6 @@
 import { delay, http } from 'msw'
 import type { Group, User } from '@/shared/types'
-import { authHandlers } from './auth'
+import { authHandlers } from '@/mocks/auth'
 import { apiUrl, ok } from './utils'
 
 /**

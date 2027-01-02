@@ -73,6 +73,9 @@ export const formatChatTime = (date: ConfigType) => {
 export const formatChatDate = (date: ConfigType, now: ConfigType = new Date()) =>
   dayjs(date).format(isThisYear(date, now) ? 'M월 D일 (dd)' : 'YYYY년 M월 D일 (dd)')
 
+/** 약관 시행일 : 2027.02.14 */
+export const formatEffectiveDay = (date: ConfigType) => dayjs(date).format('YYYY.MM.DD')
+
 /** 이번 주의 시작 (월요일 0시). 알림 묶음(오늘 · 이번 주 · 이전, P-목록-03)에도 써요 */
 export const startOfThisWeek = (now: ConfigType = new Date()) => {
   const d = dayjs(now).startOf('day')

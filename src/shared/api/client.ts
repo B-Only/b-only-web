@@ -62,7 +62,8 @@ async function request<T>(promise: Promise<{ data: ApiResponse<T> }>): Promise<T
 
 export const api = {
   get: <T>(url: string, params?: object) => request<T>(client.get(url, { params })),
-  post: <T>(url: string, body?: unknown) => request<T>(client.post(url, body)),
+  post: <T>(url: string, body?: unknown, headers?: Record<string, string>) =>
+    request<T>(client.post(url, body, { headers })),
   patch: <T>(url: string, body?: unknown) => request<T>(client.patch(url, body)),
   put: <T>(url: string, body?: unknown) => request<T>(client.put(url, body)),
   delete: <T>(url: string) => request<T>(client.delete(url)),
