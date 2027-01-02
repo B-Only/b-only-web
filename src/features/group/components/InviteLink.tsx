@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useAuthStore } from '@/features/auth'
+import { goToKakaoLogin, inviteCodeStorage, useAuthStore } from '@/features/auth'
 import { useInvitationQuery, useJoinGroupMutation } from '@/features/group/api/invitation'
 import { GroupPhoto } from '@/features/group/components/GroupPhoto'
 import { InviteLoadFail, WrongInviteLink } from '@/features/group/components/InviteLinkError'
@@ -17,6 +17,24 @@ export function InviteLink({ code }: { code: string | null }) {
   const { mutate: joinGroup, isPending: isJoining } = useJoinGroupMutation()
   const showSkeleton = useDelayedFlag(isLoading)
   const hasMoved = useRef(false)
+  const hasAutoJoined = useRef(false)
+  const [isLeaving, setIsLeaving] = useState(false)
+  /** [참여하기]를 누르고 로그인하고 돌아온 경우 */
+  const [shouldAutoJoin] = useState(() => isLoggedIn && inviteCodeStorage.get() === code)
+
+  // 한 번만 쓰는 값이라 삭제
+  useEffect(() => inviteCodeStorage.clear(), [])
+
+  // 카카오 화면에서 뒤로 가기로 돌아온 경우 처음 상태로
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => {
+      if (!e.persisted) return
+      inviteCodeStorage.clear()
+      setIsLeaving(false)
+    }
+    window.addEventListener('pageshow', reset)
+    return () => window.removeEventListener('pageshow', reset)
+  }, [])
 
   // 이미 참여 중이면 바로 채팅방으로
   const joinedGroupId = isLoggedIn && invitation?.isMember ? invitation.groupId : null
@@ -26,6 +44,25 @@ export function InviteLink({ code }: { code: string | null }) {
     toast('이미 참여 중인 모임이에요')
     navigate(`/chats/${joinedGroupId}`, { replace: true })
   }, [joinedGroupId, navigate])
+
+  const join = useCallback(() => {
+    if (!code) return
+    joinGroup(code, {
+      onSuccess: ({ groupId }) => {
+        hasMoved.current = true
+        navigate(`/chats/${groupId}`, { replace: true })
+      },
+      onError: (joinError) => toast(failMessage('모임에 참여하지', joinError)),
+    })
+  }, [code, joinGroup, navigate])
+
+  // 로그인하고 돌아오면 자동 참여
+  const canAutoJoin = shouldAutoJoin && invitation !== undefined && !invitation.isMember
+  useEffect(() => {
+    if (!canAutoJoin || hasAutoJoined.current) return
+    hasAutoJoined.current = true
+    join()
+  }, [canAutoJoin, join])
 
   const startBonly = () => navigate(isLoggedIn ? '/map' : '/login', { replace: true })
 
@@ -38,18 +75,13 @@ export function InviteLink({ code }: { code: string | null }) {
   if (joinedGroupId !== null) return null
 
   const handleJoin = () => {
-    // TODO: 로그인 후 자동 참여 연결
-    if (!isLoggedIn) {
-      navigate('/login')
+    if (isLoggedIn) {
+      join()
       return
     }
-    joinGroup(code, {
-      onSuccess: ({ groupId }) => {
-        hasMoved.current = true
-        navigate(`/chats/${groupId}`, { replace: true })
-      },
-      onError: (joinError) => toast(failMessage('모임에 참여하지', joinError)),
-    })
+    inviteCodeStorage.set(code)
+    setIsLeaving(true)
+    goToKakaoLogin()
   }
 
   return (
@@ -86,7 +118,12 @@ export function InviteLink({ code }: { code: string | null }) {
       </div>
 
       <div className="shrink-0 px-6 pt-3">
-        <Button fullWidth disabled={!invitation || isJoining} onClick={handleJoin}>
+        <Button
+          fullWidth
+          loading={isLeaving}
+          disabled={!invitation || isJoining}
+          onClick={handleJoin}
+        >
           {isJoining && <Spinner className="size-4" />}
           {isJoining ? '참여하는 중' : '참여하기'}
         </Button>

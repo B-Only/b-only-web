@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { checkKakaoState, postKakaoLogin } from '@/features/auth/api/kakaoLogin'
 import { ServiceIntro } from '@/features/auth/components/ServiceIntro'
-import { signupTokenStorage, useAuthStore } from '@/features/auth/store'
+import { getNextPath, signupTokenStorage, useAuthStore } from '@/features/auth/store'
 import { failMessage } from '@/shared/lib/text'
 import { toast } from '@/shared/ui'
 
@@ -18,18 +18,20 @@ export function KakaoCallbackPage() {
     if (hasStarted.current) return
     hasStarted.current = true
 
-    const backToLogin = () => navigate('/login', { replace: true, state: { startAtLast: true } })
+    // 초대 링크로 왔으면 초대 화면으로 복귀
+    const goBack = () =>
+      navigate(getNextPath('/login'), { replace: true, state: { startAtLast: true } })
 
     // 카카오 화면에서 취소
     if (searchParams.get('error') === 'access_denied') {
-      backToLogin()
+      goBack()
       return
     }
 
     const code = searchParams.get('code')
     if (!code || !checkKakaoState(searchParams.get('state'))) {
       toast('로그인하지 못했어요. 잠시 후 다시 시도해 주세요')
-      backToLogin()
+      goBack()
       return
     }
 
@@ -40,12 +42,12 @@ export function KakaoCallbackPage() {
           navigate('/signup', { replace: true })
         } else {
           login(result.accessToken, result.refreshToken)
-          navigate('/map', { replace: true })
+          navigate(getNextPath('/map'), { replace: true })
         }
       })
       .catch((error) => {
         toast(failMessage('로그인하지', error))
-        backToLogin()
+        goBack()
       })
   }, [login, navigate, searchParams])
 
