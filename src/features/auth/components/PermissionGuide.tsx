@@ -1,10 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useSignupStore } from '@/features/auth/signupStore'
+import { getNextPath } from '@/features/auth/store'
 import { Button } from '@/shared/ui'
-
-// TODO: 모임 작업 때 첫 모임 시작(0-5)으로 변경
-const NEXT_PATH = '/map'
 
 /** 아이폰 사파리는 홈 화면에 추가한 앱에서만 알림 가능 */
 const canNotify = 'Notification' in window
@@ -53,15 +51,16 @@ export function PermissionGuide() {
   const navigate = useNavigate()
   const isJustSignedUp = useSignupStore((s) => s.name !== '')
   const [isAsking, setIsAsking] = useState(false)
+  const nextPath = getNextPath('/groups/start')
 
   // 새로고침하면 다음 화면으로 (가입은 이미 끝남)
-  if (!isJustSignedUp) return <Navigate to={NEXT_PATH} replace />
+  if (!isJustSignedUp) return <Navigate to={nextPath} replace />
 
   const handleConfirm = async () => {
     setIsAsking(true)
     // 클릭 직후에만 알림 팝업을 허용하는 브라우저(사파리)가 있어 동시에 요청
     await Promise.all([askLocation(), askNotification()])
-    navigate(NEXT_PATH, { replace: true })
+    navigate(nextPath, { replace: true })
   }
 
   return (

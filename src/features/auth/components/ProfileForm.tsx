@@ -89,6 +89,7 @@ export function ProfileForm() {
               placeholder="이름을 입력해 주세요"
               value={name}
               max={NAME_MAX}
+              limitMessage={`이름은 ${NAME_MAX}자까지 쓸 수 있어요`}
               clean={cleanName}
               finish={finishName}
               onChange={setName}
@@ -99,6 +100,7 @@ export function ProfileForm() {
               placeholder="상태 메시지를 입력해 주세요"
               value={statusMessage}
               max={STATUS_MAX}
+              limitMessage={`상태 메시지는 ${STATUS_MAX}자까지 쓸 수 있어요`}
               clean={cleanStatus}
               finish={finishStatus}
               onChange={setStatusMessage}

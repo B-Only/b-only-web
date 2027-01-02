@@ -2,6 +2,8 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { Placeholder } from '@/pages/Placeholder'
 import { PlainLayout, RequireAuth, TabLayout } from './layouts'
+import { GroupPage } from '@/pages/GroupPage'
+import { InvitePage } from '@/pages/InvitePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { KakaoCallbackPage } from '@/pages/KakaoCallbackPage'
 import { SignupPage } from '@/pages/SignupPage'
@@ -24,10 +26,7 @@ export const router = createBrowserRouter([
       },
       { path: '/oauth/kakao', element: <KakaoCallbackPage /> },
       { path: '/signup/*', element: <SignupPage /> },
-      {
-        path: '/i/:code',
-        element: <Placeholder title="초대" owner="C" features="모임-03 · 공통-01" />,
-      },
+      { path: '/i/:code', element: <InvitePage /> },
     ],
   },
   {
@@ -52,6 +51,7 @@ export const router = createBrowserRouter([
       {
         element: <PlainLayout />,
         children: [
+          { path: '/groups/*', element: <GroupPage /> },
           {
             path: '/map/search',
             element: <Placeholder title="장소 검색" owner="A" features="지도-06" back />,
