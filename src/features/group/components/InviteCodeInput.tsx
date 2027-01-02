@@ -44,9 +44,9 @@ export function InviteCodeInput({
           <span
             key={index}
             className={cn(
-              'rounded-button bg-bg-sub text-title-1 flex h-14 items-center justify-center border border-transparent',
+              'rounded-button bg-bg-sub text-title-1 flex h-14 items-center justify-center border',
               index === value.length && 'group-focus-within:bg-gray-200',
-              isInvalid && 'border-danger',
+              isInvalid ? 'border-danger' : 'border-transparent',
             )}
           >
             {value[index]}
