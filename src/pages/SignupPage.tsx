@@ -1,10 +1,10 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { PermissionGuide } from '@/features/auth/components/PermissionGuide'
 import { ProfileForm } from '@/features/auth/components/ProfileForm'
 import { SignupDone } from '@/features/auth/components/SignupDone'
 import { TermDetail } from '@/features/auth/components/TermDetail'
 import { TermsAgreement } from '@/features/auth/components/TermsAgreement'
 import { signupTokenStorage, useAuthStore } from '@/features/auth/store'
-import { Placeholder } from './Placeholder'
 
 /** 가입 화면 모음. 가입-03 ~ 05 */
 export function SignupPage() {
@@ -23,10 +23,7 @@ export function SignupPage() {
         <Route path="terms/:type" element={<TermDetail />} />
         <Route path="profile" element={<ProfileForm />} />
         <Route path="done" element={<SignupDone />} />
-        <Route
-          path="permission"
-          element={<Placeholder title="권한 안내" owner="C" features="가입-05" />}
-        />
+        <Route path="permission" element={<PermissionGuide />} />
         <Route path="*" element={<Navigate to="/signup" replace />} />
       </Routes>
     </div>
