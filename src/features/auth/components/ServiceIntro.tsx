@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { cn } from '@/shared/lib/cn'
-import { Button } from '@/shared/ui'
+import { Button, Spinner } from '@/shared/ui'
 import { DaysArt, MapArt, MomentArt } from './ServiceIntroArts'
 
 const STEPS = [
@@ -10,23 +10,31 @@ const STEPS = [
 ]
 const LAST_STEP = STEPS.length - 1
 
-/** 장이 바뀔 때 글과 그림이 서서히 나타나요 */
+/** 장 전환 효과 */
 const FADE_IN = 'transition-opacity duration-300 starting:opacity-0'
 
 export interface ServiceIntroProps {
-  /** 마지막 장의 [카카오로 3초 만에 시작하기] */
+  /** 마지막 장부터 시작 */
+  startAtLast?: boolean
+  /** 카카오 로그인 처리 중 */
+  isLoading?: boolean
+  /** 카카오 버튼 클릭 */
   onKakaoStart: () => void
 }
 
 /** 서비스 소개 3장. 가입-01 · 피그마 0-2 */
-export function ServiceIntro({ onKakaoStart }: ServiceIntroProps) {
-  const [step, setStep] = useState(0)
+export function ServiceIntro({
+  startAtLast = false,
+  isLoading = false,
+  onKakaoStart,
+}: ServiceIntroProps) {
+  const [step, setStep] = useState(startAtLast ? LAST_STEP : 0)
   const { subtitle, title, Art } = STEPS[step]
 
   return (
     <div className="flex min-h-0 flex-1 flex-col pt-[env(safe-area-inset-top)] pb-[max(2rem,env(safe-area-inset-bottom))]">
       <div className="flex h-11 shrink-0 items-center px-2">
-        {step > 0 && (
+        {step > 0 && !isLoading && (
           <button
             type="button"
             aria-label="이전"
@@ -58,7 +66,7 @@ export function ServiceIntro({ onKakaoStart }: ServiceIntroProps) {
       <div aria-live="polite" className="mt-5 shrink-0 px-4 text-center">
         <div key={step} className={FADE_IN}>
           <p className="text-body-1 text-blue-normal font-bold">{subtitle}</p>
-          {/* 한 줄이어도 두 줄 높이를 잡아서 그림 위치를 맞춰요 */}
+          {/* 그림 위치 고정용 두 줄 높이 */}
           <h1 className="text-title-3 mt-3.5 min-h-[2lh] whitespace-pre-line">{title}</h1>
         </div>
       </div>
@@ -88,9 +96,20 @@ export function ServiceIntro({ onKakaoStart }: ServiceIntroProps) {
 
       <div className="shrink-0 px-6">
         {step === LAST_STEP ? (
-          // 카카오 버튼 색은 카카오 디자인 가이드 값이라 토큰을 쓰지 않아요. !는 Button 기본 색을 덮어쓰려고 붙였어요
-          <Button fullWidth onClick={onKakaoStart} className="bg-[#FEE500]! text-gray-900!">
-            카카오로 3초 만에 시작하기
+          // 카카오 디자인 가이드 색. !는 Button 기본 색 덮어쓰기용
+          <Button
+            fullWidth
+            disabled={isLoading}
+            onClick={onKakaoStart}
+            className="bg-[#FEE500]! text-gray-900!"
+          >
+            {isLoading ? (
+              <>
+                <Spinner className="size-4" /> 로그인 중
+              </>
+            ) : (
+              '카카오로 3초 만에 시작하기'
+            )}
           </Button>
         ) : (
           <Button fullWidth onClick={() => setStep(step + 1)}>
