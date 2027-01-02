@@ -3,8 +3,8 @@ import { Navigate, useNavigate } from 'react-router'
 import { useSignupStore } from '@/features/auth/signupStore'
 import { Button } from '@/shared/ui'
 
-// TODO: 모임 작업 때 첫 모임 시작(0-5)으로 변경
-const NEXT_PATH = '/map'
+/** 첫 모임 시작 화면 */
+const NEXT_PATH = '/groups/start'
 
 /** 아이폰 사파리는 홈 화면에 추가한 앱에서만 알림 가능 */
 const canNotify = 'Notification' in window
