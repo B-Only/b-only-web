@@ -1,5 +1,5 @@
 // 사진 위치 조정 화면
-import { useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Overlay } from '@/shared/ui/Overlay'
 import { toast } from '@/shared/ui/toast'
 
@@ -20,17 +20,27 @@ export function PhotoCropper({ src, onCancel, onDone }: PhotoCropperProps) {
   const imageRef = useRef<HTMLImageElement>(null)
   const circleRef = useRef<HTMLDivElement>(null)
   const dragStart = useRef<{ x: number; y: number } | null>(null)
-  /** 원을 꽉 채운 사진 크기 */
-  const [size, setSize] = useState<{ width: number; height: number } | null>(null)
-  /** 가운데에서 움직인 거리 */
+  /** 원 지름. 화면 너비에 따라 바뀜 */
+  const [diameter, setDiameter] = useState(0)
+  /** 원 지름을 1로 봤을 때 사진 크기 */
+  const [ratio, setRatio] = useState<{ width: number; height: number } | null>(null)
+  /** 가운데에서 움직인 거리. 원 지름을 1로 계산 */
   const [offset, setOffset] = useState({ x: 0, y: 0 })
 
+  useEffect(() => {
+    const circle = circleRef.current
+    if (!circle) return
+    const observer = new ResizeObserver(() => setDiameter(circle.clientWidth))
+    observer.observe(circle)
+    return () => observer.disconnect()
+  }, [])
+
+  // 짧은 쪽을 원에 맞춤
   const handleLoad = () => {
     const image = imageRef.current
-    const circle = circleRef.current
-    if (!image || !circle) return
-    const scale = circle.clientWidth / Math.min(image.naturalWidth, image.naturalHeight)
-    setSize({ width: image.naturalWidth * scale, height: image.naturalHeight * scale })
+    if (!image) return
+    const short = Math.min(image.naturalWidth, image.naturalHeight)
+    setRatio({ width: image.naturalWidth / short, height: image.naturalHeight / short })
   }
 
   const handleError = () => {
@@ -39,17 +49,20 @@ export function PhotoCropper({ src, onCancel, onDone }: PhotoCropperProps) {
   }
 
   const handlePointerDown = (e: PointerEvent) => {
+    if (!diameter) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    dragStart.current = { x: e.clientX - offset.x, y: e.clientY - offset.y }
+    dragStart.current = {
+      x: e.clientX / diameter - offset.x,
+      y: e.clientY / diameter - offset.y,
+    }
   }
 
   // 원 밖으로 빈 곳이 생기지 않는 범위까지만 이동
   const handlePointerMove = (e: PointerEvent) => {
-    const diameter = circleRef.current?.clientWidth
-    if (!dragStart.current || !size || !diameter) return
+    if (!dragStart.current || !ratio) return
     setOffset({
-      x: clamp(e.clientX - dragStart.current.x, (size.width - diameter) / 2),
-      y: clamp(e.clientY - dragStart.current.y, (size.height - diameter) / 2),
+      x: clamp(e.clientX / diameter - dragStart.current.x, (ratio.width - 1) / 2),
+      y: clamp(e.clientY / diameter - dragStart.current.y, (ratio.height - 1) / 2),
     })
   }
 
@@ -59,11 +72,10 @@ export function PhotoCropper({ src, onCancel, onDone }: PhotoCropperProps) {
 
   const handleDone = () => {
     const image = imageRef.current
-    const diameter = circleRef.current?.clientWidth
     const context = document.createElement('canvas').getContext('2d')
-    if (!image || !size || !diameter || !context) return
+    if (!image || !ratio || !context) return
 
-    const scale = size.width / image.naturalWidth
+    const short = Math.min(image.naturalWidth, image.naturalHeight)
     const canvas = context.canvas
     canvas.width = OUTPUT_SIZE
     canvas.height = OUTPUT_SIZE
@@ -72,10 +84,10 @@ export function PhotoCropper({ src, onCancel, onDone }: PhotoCropperProps) {
     context.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE)
     context.drawImage(
       image,
-      ((size.width - diameter) / 2 - offset.x) / scale,
-      ((size.height - diameter) / 2 - offset.y) / scale,
-      diameter / scale,
-      diameter / scale,
+      ((ratio.width - 1) / 2 - offset.x) * short,
+      ((ratio.height - 1) / 2 - offset.y) * short,
+      short,
+      short,
       0,
       0,
       OUTPUT_SIZE,
@@ -99,7 +111,7 @@ export function PhotoCropper({ src, onCancel, onDone }: PhotoCropperProps) {
           </button>
           <button
             type="button"
-            disabled={!size}
+            disabled={!ratio}
             onClick={handleDone}
             className="h-11 px-3 font-semibold disabled:opacity-40"
           >
@@ -123,8 +135,12 @@ export function PhotoCropper({ src, onCancel, onDone }: PhotoCropperProps) {
             onError={handleError}
             className="absolute max-w-none select-none"
             style={
-              size
-                ? { ...size, transform: `translate(${offset.x}px, ${offset.y}px)` }
+              ratio
+                ? {
+                    width: ratio.width * diameter,
+                    height: ratio.height * diameter,
+                    transform: `translate(${offset.x * diameter}px, ${offset.y * diameter}px)`,
+                  }
                 : { visibility: 'hidden' }
             }
           />
